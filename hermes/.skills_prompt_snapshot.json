@@ -2,600 +2,600 @@
   "version": 5,
   "desc_limit": 60,
   "manifest": {
-    "productivity/DESCRIPTION.md": [
-      1796157588796285797,
-      114,
-      9314139,
-      1796157588796285797,
-      "7caf452e2390224547d187f56a51dfcd"
+    "autonomous-ai-agents/DESCRIPTION.md": [
+      1796279010403766579,
+      211,
+      8834734,
+      1796279010403766579,
+      "c60a15744ecd672feb6fcce626191da4"
     ],
-    "productivity/docx/SKILL.md": [
-      1796157588796975805,
-      10395,
-      9314291,
-      1796157588796975805,
-      "2ebaab2a653bcbfab9baf472d6ae5417"
+    "autonomous-ai-agents/hermes-extensions/SKILL.md": [
+      1796279010404851434,
+      8019,
+      8834861,
+      1796279010404851434,
+      "57b95d749187f8082ecb3584c93e615e"
     ],
-    "productivity/box/SKILL.md": [
-      1796157588796429974,
-      11697,
-      9314275,
-      1796157588796429974,
-      "fbbb4fd55c5f733d3eb8505bab916754"
+    "autonomous-ai-agents/codex/SKILL.md": [
+      1796279010403854951,
+      5852,
+      8834703,
+      1796279010403854951,
+      "6616d33f09f2291ed866a74c51684074"
     ],
-    "productivity/meeting-action-items/SKILL.md": [
-      1796157588797954697,
-      3798,
-      9314056,
-      1796157588797954697,
-      "51406f94bc25b9f4255b1c08612236b2"
+    "autonomous-ai-agents/hermes-agent/SKILL.md": [
+      1796279010404005316,
+      13190,
+      8834729,
+      1796279010404005316,
+      "86b497046765868fdf0971c17d4ba5b0"
     ],
-    "productivity/xlsx/SKILL.md": [
-      1796157588805349799,
-      9655,
-      9314322,
-      1796157588805349799,
-      "51fdfc85876e59d09fa1b3fde66fc724"
+    "autonomous-ai-agents/claude-code/SKILL.md": [
+      1796279010403803481,
+      35959,
+      8834731,
+      1796279010403803481,
+      "b5aa6bdb8484fcc04cee3beb4c63bc70"
     ],
-    "productivity/microsoft-office/SKILL.md": [
-      1796157588802450849,
-      8073,
-      9314090,
-      1796157588802450849,
-      "9bccd32cd61dd982fd13700f71b1cd4e"
+    "autonomous-ai-agents/opencode/SKILL.md": [
+      1796279010404946350,
+      7297,
+      8834868,
+      1796279010404946350,
+      "32e2695933160aca163d84328c64259d"
     ],
-    "productivity/product-price-monitor/SKILL.md": [
-      1796157588805146944,
-      4396,
-      9314092,
-      1796157588805146944,
-      "8ff58e988ddcd1e4396f57f0448ef197"
-    ],
-    "productivity/airtable/SKILL.md": [
-      1796157588796365597,
-      11314,
-      9314273,
-      1796157588796365597,
-      "c754f016fc5e5d8a98b15db8474086ae"
-    ],
-    "productivity/collective-wisdom-install/SKILL.md": [
-      1796157588796810276,
-      7210,
-      9314288,
-      1796157588796810276,
-      "ad58e7e99724e2380f70e3e5ae0f6fa5"
-    ],
-    "productivity/notion/SKILL.md": [
-      1796157588803842342,
-      14621,
-      9314306,
-      1796157588803842342,
-      "1fbd74ca16f4e8b76783a47ba5f80110"
-    ],
-    "productivity/maps/SKILL.md": [
-      1796157588797805523,
-      6705,
-      9314096,
-      1796157588797805523,
-      "065b86a0d3845d380f500f6795825b2a"
-    ],
-    "productivity/pdf/SKILL.md": [
-      1796157588804007600,
-      15308,
-      9314121,
-      1796157588804007600,
-      "1e050a7169a74ce6e5b4ffa56ced11d4"
-    ],
-    "productivity/google-workspace/SKILL.md": [
-      1796157588797417880,
-      14241,
-      9314132,
-      1796157588797417880,
-      "32ece0e05f6ed76b19783ec8b3f91925"
-    ],
-    "productivity/teams-meeting-pipeline/SKILL.md": [
-      1796157588805200945,
-      7206,
-      9314134,
-      1796157588805200945,
-      "3a8da914d46d7429ab9637140f2fb323"
-    ],
-    "productivity/weekly-review-planning/SKILL.md": [
-      1796157588805250219,
-      3955,
-      9314136,
-      1796157588805250219,
-      "430e548f8f95bd83f3366fcfe2708452"
-    ],
-    "productivity/powerpoint/SKILL.md": [
-      1796157588804858300,
-      10781,
-      9314311,
-      1796157588804858300,
-      "c8dd7ea299dc1566094a83ba83834d27"
-    ],
-    "productivity/document-to-action-items/SKILL.md": [
-      1796157588796872680,
-      3913,
-      9314138,
-      1796157588796872680,
-      "aed140e0f3db49b334eb4361d18fab3e"
+    "autonomous-ai-agents/computer-use/SKILL.md": [
+      1796279010403951351,
+      17989,
+      8834733,
+      1796279010403951351,
+      "a2e6fb37f6a6ef3c0dd7e1ffc2a91c53"
     ],
     "note-taking/DESCRIPTION.md": [
-      1796157588796183123,
+      1796279010411250092,
       146,
-      9314140,
-      1796157588796183123,
+      8834735,
+      1796279010411250092,
       "da7083e903d53abdf96d06c456959494"
     ],
     "note-taking/obsidian/SKILL.md": [
-      1796157588796229522,
+      1796279010411283164,
       3092,
-      9314053,
-      1796157588796229522,
+      8834700,
+      1796279010411283164,
       "90dd7d5e33ddd6746fdb973b21e6485e"
     ],
-    "academy1-session/SKILL.md": [
-      1796157588785702630,
-      14259,
-      9314246,
-      1796157588785702630,
-      "1b298d0d436565986f334dc59f94db91"
-    ],
-    "social-media/DESCRIPTION.md": [
-      1796157588812881096,
-      151,
-      9314141,
-      1796157588812881096,
-      "d54f750ff827117e4b40c9f76d64fb00"
-    ],
-    "social-media/reddit-reading/SKILL.md": [
-      1796157588812948317,
-      6279,
-      9314342,
-      1796157588812948317,
-      "193e12a0f69fbcd9fab23cb125383233"
-    ],
-    "social-media/xurl/SKILL.md": [
-      1796157588813077892,
-      16345,
-      9314050,
-      1796157588813077892,
-      "2312530a9deef9748cec23b384f47f59"
-    ],
-    "creative/DESCRIPTION.md": [
-      1796157588787725473,
-      116,
-      9314142,
-      1796157588787725473,
-      "46e64cc16943251684fdc5126fddf033"
-    ],
-    "creative/ascii-video/SKILL.md": [
-      1796157588787986235,
-      15011,
-      9313887,
-      1796157588787986235,
-      "cb017f3ca2f771147a41430c5721560c"
-    ],
-    "creative/manim-video/SKILL.md": [
-      1796157588790814408,
-      12157,
-      9313907,
-      1796157588790814408,
-      "2a646d0049f6bf974c854a92e0435289"
-    ],
-    "creative/claude-design/SKILL.md": [
-      1796157588790455118,
-      25204,
-      9313909,
-      1796157588790455118,
-      "1352559bea8ac5b0623da83df41742b3"
-    ],
-    "creative/humanizer/SKILL.md": [
-      1796157588790707858,
-      34463,
-      9313912,
-      1796157588790707858,
-      "d9f8905ea5969ba66305cda0dfa1f87c"
-    ],
-    "creative/baoyu-infographic/SKILL.md": [
-      1796157588788543743,
-      10490,
-      9313962,
-      1796157588788543743,
-      "6da76db092943a156bcc61dd854383e1"
-    ],
-    "creative/songwriting-and-ai-music/SKILL.md": [
-      1796157588795208447,
-      10963,
-      9313965,
-      1796157588795208447,
-      "01af829788c9bb87b71544d2ff3411e5"
-    ],
-    "creative/architecture-diagram/SKILL.md": [
-      1796157588787780205,
-      5830,
-      9313969,
-      1796157588787780205,
-      "580c2fe8a1e76857dff79af21b466e62"
-    ],
-    "creative/popular-web-designs/SKILL.md": [
-      1796157588792469528,
-      9869,
-      9314026,
-      1796157588792469528,
-      "d1273c5836c9c6becaddab897b514fe9"
-    ],
-    "creative/p5js/SKILL.md": [
-      1796157588791633921,
-      27534,
-      9314047,
-      1796157588791633921,
-      "9fbb0f962c7608d35a14ffab5f067644"
-    ],
-    "creative/design-md/SKILL.md": [
-      1796157588790549179,
-      8477,
-      9314257,
-      1796157588790549179,
-      "4366ec3fda3c6f18daf5afdd6aae1fc2"
-    ],
-    "software-development/node-inspect-debugger/SKILL.md": [
-      1796157588815333033,
-      11065,
-      9314378,
-      1796157588815333033,
-      "08428801ec1476ec8ccecb55ca209197"
-    ],
-    "software-development/hermes-agent-skill-authoring/SKILL.md": [
-      1796157588814852911,
-      14537,
-      9314364,
-      1796157588814852911,
-      "e36090198a6704c98d3e1b2c8eee6081"
-    ],
-    "software-development/dev-server-lifecycle/SKILL.md": [
-      1796157588813376320,
-      16447,
-      9314350,
-      1796157588813376320,
-      "51059a2e6754d8f9c64dd731122e24d1"
-    ],
-    "software-development/spike/SKILL.md": [
-      1796157588815640576,
-      8723,
-      9313837,
-      1796157588815640576,
-      "5d62c1005889b74c72d0da32953d74f3"
-    ],
-    "software-development/test-driven-development/SKILL.md": [
-      1796157588815749399,
-      10300,
-      9313839,
-      1796157588815749399,
-      "c1aceeec8301d9ee8ed3eec57f42e6cd"
-    ],
-    "software-development/requesting-code-review/SKILL.md": [
-      1796157588815520696,
-      8781,
-      9313841,
-      1796157588815520696,
-      "76d40be267e82dc1257114a5de3eedab"
-    ],
-    "software-development/agent-docs-audit/SKILL.md": [
-      1796157588813179374,
-      9485,
-      9314346,
-      1796157588813179374,
-      "0ca719e2c8de3696c9cedab9ee56e2e5"
-    ],
-    "software-development/python-debugpy/SKILL.md": [
-      1796157588815400435,
-      14984,
-      9314380,
-      1796157588815400435,
-      "cb2a25a71ae58c1255e55257bfd92f44"
-    ],
-    "software-development/dogfood/SKILL.md": [
-      1796157588813623823,
-      8652,
-      9313847,
-      1796157588813623823,
-      "66ded2c63a171e681f3a3d269b62d36a"
-    ],
-    "software-development/read-the-damn-docs/SKILL.md": [
-      1796157588815466153,
-      5208,
-      9314382,
-      1796157588815466153,
-      "2b7a8ecfe0ac4011c5841fb2e39a02b1"
-    ],
-    "software-development/github-discussions/SKILL.md": [
-      1796157588813807739,
-      10202,
-      9314358,
-      1796157588813807739,
-      "7718abee155dfd7d4639724e2fed9e17"
-    ],
-    "software-development/systematic-debugging/SKILL.md": [
-      1796157588815694227,
-      15884,
-      9313849,
-      1796157588815694227,
-      "dbbbf002c8e7653e669402dd0822675c"
-    ],
-    "software-development/inspecting-hermes-desktop-dom/SKILL.md": [
-      1796157588815005581,
-      6250,
-      9314368,
-      1796157588815005581,
-      "5d41e96e9bbc7ffcbeea2677509011e4"
-    ],
-    "software-development/improve-workflows/SKILL.md": [
-      1796157588814932190,
-      10217,
-      9314366,
-      1796157588814932190,
-      "fb0962702ff82c7dbd8008685b6888fe"
-    ],
-    "software-development/simplify-code/SKILL.md": [
-      1796157588815582098,
-      14694,
-      9313851,
-      1796157588815582098,
-      "4122fa08bba6105c0c66b01e932512e9"
-    ],
-    "software-development/github/SKILL.md": [
-      1796157588814029433,
-      2446,
-      9313872,
-      1796157588814029433,
-      "0369eea527f7241672f33a41b68a2351"
-    ],
-    "software-development/codebase-inspection/SKILL.md": [
-      1796157588813303962,
-      3612,
-      9313874,
-      1796157588813303962,
-      "a9a23052862d1954b5231ad8c21a664f"
-    ],
-    "software-development/docs-claims-audit/SKILL.md": [
-      1796157588813572485,
-      3687,
-      9314356,
-      1796157588813572485,
-      "92867695666f2563e5910bf396a93a22"
-    ],
-    "software-development/laravel-patterns/SKILL.md": [
-      1796157588815071921,
-      32667,
-      9314370,
-      1796157588815071921,
-      "7086f472de925ff438ed951509e71506"
-    ],
-    "academy1-report/SKILL.md": [
-      1796157588785400726,
-      10904,
-      9314236,
-      1796157588785400726,
-      "c7abfc8285f4f811817b0e8e41044350"
-    ],
-    "autonomous-ai-agents/DESCRIPTION.md": [
-      1796157588786055521,
-      211,
-      9314143,
-      1796157588786055521,
-      "c60a15744ecd672feb6fcce626191da4"
-    ],
-    "autonomous-ai-agents/computer-use/SKILL.md": [
-      1796157588786243494,
-      17989,
-      9313804,
-      1796157588786243494,
-      "a2e6fb37f6a6ef3c0dd7e1ffc2a91c53"
-    ],
-    "autonomous-ai-agents/hermes-agent/SKILL.md": [
-      1796157588786301832,
-      13190,
-      9313830,
-      1796157588786301832,
-      "86b497046765868fdf0971c17d4ba5b0"
-    ],
-    "autonomous-ai-agents/codex/SKILL.md": [
-      1796157588786188401,
-      5852,
-      9313832,
-      1796157588786188401,
-      "6616d33f09f2291ed866a74c51684074"
-    ],
-    "autonomous-ai-agents/opencode/SKILL.md": [
-      1796157588787667716,
-      7297,
-      9314255,
-      1796157588787667716,
-      "32e2695933160aca163d84328c64259d"
-    ],
-    "autonomous-ai-agents/claude-code/SKILL.md": [
-      1796157588786114520,
-      35959,
-      9313834,
-      1796157588786114520,
-      "b5aa6bdb8484fcc04cee3beb4c63bc70"
-    ],
-    "autonomous-ai-agents/hermes-extensions/SKILL.md": [
-      1796157588787437750,
-      8019,
-      9314248,
-      1796157588787437750,
-      "57b95d749187f8082ecb3584c93e615e"
-    ],
-    "git-workflow/SKILL.md": [
-      1796157588795653206,
-      23720,
-      9314263,
-      1796157588795653206,
-      "48b30383f73995cab9d7c64049df85d8"
-    ],
-    "web/DESCRIPTION.md": [
-      1796157588815800897,
-      137,
-      9314144,
-      1796157588815800897,
-      "69c9c9f9aef6a0719d0d71082120a8b1"
-    ],
-    "web/blocked-page-recovery/SKILL.md": [
-      1796157588815868739,
-      5175,
-      9313801,
-      1796157588815868739,
-      "5cf72239b3e644d7e83ee973b3694609"
-    ],
-    "devops/sdlc-review/SKILL.md": [
-      1796157588795273775,
-      9073,
-      9313796,
-      1796157588795273775,
-      "4f6bbdf50453f1211664da81faa23dad"
-    ],
     "apple/DESCRIPTION.md": [
-      1796157588785760067,
+      1796279010403544709,
       137,
-      9314145,
-      1796157588785760067,
+      8834736,
+      1796279010403544709,
       "a0c16363f096c201d06a67ab424b3d9d"
     ],
-    "apple/apple-notes/SKILL.md": [
-      1796157588785813617,
-      2394,
-      9313787,
-      1796157588785813617,
-      "3a5d206019095e0b633a53f575526401"
-    ],
-    "apple/apple-reminders/SKILL.md": [
-      1796157588785894179,
-      3606,
-      9313789,
-      1796157588785894179,
-      "6bf59594bfe7e4224d4136404a78f6de"
-    ],
     "apple/imessage/SKILL.md": [
-      1796157588785999617,
+      1796279010403723347,
       2442,
-      9313791,
-      1796157588785999617,
+      8834691,
+      1796279010403723347,
       "7809fd098a78a6588535bb57cafb5d73"
     ],
+    "apple/apple-reminders/SKILL.md": [
+      1796279010403645234,
+      3606,
+      8834693,
+      1796279010403645234,
+      "6bf59594bfe7e4224d4136404a78f6de"
+    ],
     "apple/findmy/SKILL.md": [
-      1796157588785952176,
+      1796279010403688900,
       3823,
-      9313793,
-      1796157588785952176,
+      8834695,
+      1796279010403688900,
       "bee95f1a66807ae46c23be3bffc485d8"
     ],
-    "media/DESCRIPTION.md": [
-      1796157588795850993,
-      139,
-      9314146,
-      1796157588795850993,
-      "b81c64a758bcccdc7efb83ba5e48d779"
-    ],
-    "media/youtube-content/SKILL.md": [
-      1796157588796029061,
-      4377,
-      9313784,
-      1796157588796029061,
-      "4ef8e7097f3f8066e17337cb83dcd078"
-    ],
-    "media/gif-search/SKILL.md": [
-      1796157588795918515,
-      2720,
-      9314269,
-      1796157588795918515,
-      "cdb8d2856d53767e12e64c0ab32f3d3b"
-    ],
-    "media/songsee/SKILL.md": [
-      1796157588795978214,
-      2336,
-      9314271,
-      1796157588795978214,
-      "410a4e500131c60b73edcfeed125cfa3"
-    ],
-    "feature-clarify/SKILL.md": [
-      1796157588795588649,
-      6756,
-      9314261,
-      1796157588795588649,
-      "6bd4be1143c43f84289fa1290841c467"
-    ],
-    "email/DESCRIPTION.md": [
-      1796157588795325893,
-      101,
-      9314147,
-      1796157588795325893,
-      "4be60e6df2eb4b9cba8ddad557e41057"
-    ],
-    "email/email-inbox-triage/SKILL.md": [
-      1796157588795375027,
-      5447,
-      9313772,
-      1796157588795375027,
-      "b286da3f85c70cefde0c16ba5ae5d2d4"
-    ],
-    "email/himalaya/SKILL.md": [
-      1796157588795426835,
-      7272,
-      9313777,
-      1796157588795426835,
-      "5bc714c5717f302f73c013e7cf77ce44"
-    ],
-    "improve/SKILL.md": [
-      1796157588795780006,
-      9042,
-      9314267,
-      1796157588795780006,
-      "4db5581ece5b218105551a5f4168e363"
+    "apple/apple-notes/SKILL.md": [
+      1796279010403602592,
+      2394,
+      8834697,
+      1796279010403602592,
+      "3a5d206019095e0b633a53f575526401"
     ],
     "research/DESCRIPTION.md": [
-      1796157588805762129,
+      1796279010414363573,
       179,
-      9314148,
-      1796157588805762129,
+      8834737,
+      1796279010414363573,
       "e7c50d312d69f35ac7fae94423f1974d"
     ],
     "research/competitor-news-monitor/SKILL.md": [
-      1796157588812317328,
+      1796279010414462628,
       4619,
-      9313699,
-      1796157588812317328,
+      8834676,
+      1796279010414462628,
       "81445419176c38884a6f948b0a899940"
     ],
-    "research/llm-wiki/SKILL.md": [
-      1796157588812676398,
-      20121,
-      9314336,
-      1796157588812676398,
-      "5a7972a255b4e17a9e775eabdf3c0a68"
-    ],
     "research/rss-feeds/SKILL.md": [
-      1796157588812748076,
+      1796279010414693521,
       4557,
-      9314338,
-      1796157588812748076,
+      8834951,
+      1796279010414693521,
       "8ea9f76170b400a8aadc5ec7f5196c1a"
     ],
     "research/grounded-citations/SKILL.md": [
-      1796157588812389887,
+      1796279010414497386,
       12644,
-      9313765,
-      1796157588812389887,
+      8834684,
+      1796279010414497386,
       "03a41bc3b06db1139382ebc259282f19"
     ],
+    "research/llm-wiki/SKILL.md": [
+      1796279010414650878,
+      20121,
+      8834949,
+      1796279010414650878,
+      "5a7972a255b4e17a9e775eabdf3c0a68"
+    ],
     "research/arxiv/SKILL.md": [
-      1796157588805813096,
+      1796279010414394094,
       10061,
-      9313769,
-      1796157588805813096,
+      8834688,
+      1796279010414394094,
       "a007079c25d720cc360aa3bcb64c5f71"
+    ],
+    "improve/SKILL.md": [
+      1796279010411005872,
+      9042,
+      8834880,
+      1796279010411005872,
+      "4db5581ece5b218105551a5f4168e363"
+    ],
+    "email/DESCRIPTION.md": [
+      1796279010410743918,
+      101,
+      8834738,
+      1796279010410743918,
+      "4be60e6df2eb4b9cba8ddad557e41057"
+    ],
+    "email/email-inbox-triage/SKILL.md": [
+      1796279010410772399,
+      5447,
+      8834668,
+      1796279010410772399,
+      "b286da3f85c70cefde0c16ba5ae5d2d4"
+    ],
+    "email/himalaya/SKILL.md": [
+      1796279010410804462,
+      7272,
+      8834673,
+      1796279010410804462,
+      "5bc714c5717f302f73c013e7cf77ce44"
+    ],
+    "creative/DESCRIPTION.md": [
+      1796279010404971198,
+      116,
+      8834739,
+      1796279010404971198,
+      "46e64cc16943251684fdc5126fddf033"
+    ],
+    "creative/songwriting-and-ai-music/SKILL.md": [
+      1796279010410668085,
+      10963,
+      8834495,
+      1796279010410668085,
+      "01af829788c9bb87b71544d2ff3411e5"
+    ],
+    "creative/baoyu-infographic/SKILL.md": [
+      1796279010405654210,
+      10490,
+      8834546,
+      1796279010405654210,
+      "6da76db092943a156bcc61dd854383e1"
+    ],
+    "creative/p5js/SKILL.md": [
+      1796278953687570658,
+      27534,
+      8839030,
+      1796279022195005017,
+      "9fbb0f962c7608d35a14ffab5f067644"
+    ],
+    "creative/popular-web-designs/SKILL.md": [
+      1796279010408628871,
+      9869,
+      8834624,
+      1796279010408628871,
+      "d1273c5836c9c6becaddab897b514fe9"
+    ],
+    "creative/claude-design/SKILL.md": [
+      1796279010407166039,
+      25204,
+      8834626,
+      1796279010407166039,
+      "1352559bea8ac5b0623da83df41742b3"
+    ],
+    "creative/manim-video/SKILL.md": [
+      1796279010407415542,
+      12157,
+      8834646,
+      1796279010407415542,
+      "2a646d0049f6bf974c854a92e0435289"
+    ],
+    "creative/architecture-diagram/SKILL.md": [
+      1796279010405006554,
+      5830,
+      8834650,
+      1796279010405006554,
+      "580c2fe8a1e76857dff79af21b466e62"
+    ],
+    "creative/design-md/SKILL.md": [
+      1796279010407236613,
+      8477,
+      8834870,
+      1796279010407236613,
+      "4366ec3fda3c6f18daf5afdd6aae1fc2"
+    ],
+    "creative/ascii-video/SKILL.md": [
+      1796279010405134519,
+      15011,
+      8834662,
+      1796279010405134519,
+      "cb017f3ca2f771147a41430c5721560c"
+    ],
+    "creative/humanizer/SKILL.md": [
+      1796279010407325774,
+      34463,
+      8834665,
+      1796279010407325774,
+      "d9f8905ea5969ba66305cda0dfa1f87c"
+    ],
+    "social-media/DESCRIPTION.md": [
+      1796279010414749804,
+      151,
+      8834740,
+      1796279010414749804,
+      "d54f750ff827117e4b40c9f76d64fb00"
+    ],
+    "social-media/xurl/SKILL.md": [
+      1796279010414836617,
+      16345,
+      8834492,
+      1796279010414836617,
+      "2312530a9deef9748cec23b384f47f59"
+    ],
+    "social-media/reddit-reading/SKILL.md": [
+      1796279010414782803,
+      6279,
+      8834955,
+      1796279010414782803,
+      "193e12a0f69fbcd9fab23cb125383233"
+    ],
+    "git-workflow/SKILL.md": [
+      1796279010410947560,
+      23720,
+      8834876,
+      1796279010410947560,
+      "48b30383f73995cab9d7c64049df85d8"
+    ],
+    "academy1-report/SKILL.md": [
+      1796279010403365736,
+      10904,
+      8834849,
+      1796279010403365736,
+      "c7abfc8285f4f811817b0e8e41044350"
+    ],
+    "software-development/agent-docs-audit/SKILL.md": [
+      1796279010414897335,
+      9485,
+      8834959,
+      1796279010414897335,
+      "0ca719e2c8de3696c9cedab9ee56e2e5"
+    ],
+    "software-development/systematic-debugging/SKILL.md": [
+      1796279010416207216,
+      15884,
+      8834452,
+      1796279010416207216,
+      "dbbbf002c8e7653e669402dd0822675c"
+    ],
+    "software-development/docs-claims-audit/SKILL.md": [
+      1796279010415061336,
+      3687,
+      8834969,
+      1796279010415061336,
+      "92867695666f2563e5910bf396a93a22"
+    ],
+    "software-development/laravel-patterns/SKILL.md": [
+      1796279010415898391,
+      32667,
+      8834983,
+      1796279010415898391,
+      "7086f472de925ff438ed951509e71506"
+    ],
+    "software-development/dogfood/SKILL.md": [
+      1796279010415081777,
+      8652,
+      8834458,
+      1796279010415081777,
+      "66ded2c63a171e681f3a3d269b62d36a"
+    ],
+    "software-development/python-debugpy/SKILL.md": [
+      1796279010416037308,
+      14984,
+      8834993,
+      1796279010416037308,
+      "cb2a25a71ae58c1255e55257bfd92f44"
+    ],
+    "software-development/github-discussions/SKILL.md": [
+      1796279010415185199,
+      10202,
+      8834971,
+      1796279010415185199,
+      "7718abee155dfd7d4639724e2fed9e17"
+    ],
+    "software-development/improve-workflows/SKILL.md": [
+      1796279010415842690,
+      10217,
+      8834979,
+      1796279010415842690,
+      "fb0962702ff82c7dbd8008685b6888fe"
+    ],
+    "software-development/test-driven-development/SKILL.md": [
+      1796279010416243153,
+      10300,
+      8834460,
+      1796279010416243153,
+      "c1aceeec8301d9ee8ed3eec57f42e6cd"
+    ],
+    "software-development/simplify-code/SKILL.md": [
+      1796279010416125092,
+      14694,
+      8834462,
+      1796279010416125092,
+      "4122fa08bba6105c0c66b01e932512e9"
+    ],
+    "software-development/codebase-inspection/SKILL.md": [
+      1796279010414948466,
+      3612,
+      8834464,
+      1796279010414948466,
+      "a9a23052862d1954b5231ad8c21a664f"
+    ],
+    "software-development/inspecting-hermes-desktop-dom/SKILL.md": [
+      1796279010415869138,
+      6250,
+      8834981,
+      1796279010415869138,
+      "5d41e96e9bbc7ffcbeea2677509011e4"
+    ],
+    "software-development/spike/SKILL.md": [
+      1796279010416173217,
+      8723,
+      8834466,
+      1796279010416173217,
+      "5d62c1005889b74c72d0da32953d74f3"
+    ],
+    "software-development/requesting-code-review/SKILL.md": [
+      1796279010416089341,
+      8781,
+      8834468,
+      1796279010416089341,
+      "76d40be267e82dc1257114a5de3eedab"
+    ],
+    "software-development/hermes-agent-skill-authoring/SKILL.md": [
+      1796279010415810918,
+      14537,
+      8834977,
+      1796279010415810918,
+      "e36090198a6704c98d3e1b2c8eee6081"
+    ],
+    "software-development/read-the-damn-docs/SKILL.md": [
+      1796279010416064904,
+      5208,
+      8834995,
+      1796279010416064904,
+      "2b7a8ecfe0ac4011c5841fb2e39a02b1"
+    ],
+    "software-development/github/SKILL.md": [
+      1796279010415257225,
+      2446,
+      8834489,
+      1796279010415257225,
+      "0369eea527f7241672f33a41b68a2351"
+    ],
+    "software-development/node-inspect-debugger/SKILL.md": [
+      1796279010416008512,
+      11065,
+      8834991,
+      1796279010416008512,
+      "08428801ec1476ec8ccecb55ca209197"
+    ],
+    "software-development/dev-server-lifecycle/SKILL.md": [
+      1796279010414979081,
+      16447,
+      8834963,
+      1796279010414979081,
+      "51059a2e6754d8f9c64dd731122e24d1"
+    ],
+    "web/DESCRIPTION.md": [
+      1796279010416277434,
+      137,
+      8834741,
+      1796279010416277434,
+      "69c9c9f9aef6a0719d0d71082120a8b1"
+    ],
+    "web/blocked-page-recovery/SKILL.md": [
+      1796279010416305024,
+      5175,
+      8834449,
+      1796279010416305024,
+      "5cf72239b3e644d7e83ee973b3694609"
+    ],
+    "feature-clarify/SKILL.md": [
+      1796279010410913633,
+      6756,
+      8834874,
+      1796279010410913633,
+      "6bd4be1143c43f84289fa1290841c467"
+    ],
+    "productivity/DESCRIPTION.md": [
+      1796279010411327922,
+      114,
+      8834742,
+      1796279010411327922,
+      "7caf452e2390224547d187f56a51dfcd"
+    ],
+    "productivity/maps/SKILL.md": [
+      1796279010412078104,
+      6705,
+      8834364,
+      1796279010412078104,
+      "065b86a0d3845d380f500f6795825b2a"
+    ],
+    "productivity/teams-meeting-pipeline/SKILL.md": [
+      1796278953696656602,
+      7668,
+      8839003,
+      1796279022185104334,
+      "dcd33baa65ca0e56683e0bc3204f20c1"
+    ],
+    "productivity/xlsx/SKILL.md": [
+      1796279010414174693,
+      9655,
+      8834935,
+      1796279010414174693,
+      "51fdfc85876e59d09fa1b3fde66fc724"
+    ],
+    "productivity/powerpoint/SKILL.md": [
+      1796279010413902544,
+      10781,
+      8834924,
+      1796279010413902544,
+      "c8dd7ea299dc1566094a83ba83834d27"
+    ],
+    "productivity/airtable/SKILL.md": [
+      1796279010411368118,
+      11314,
+      8834886,
+      1796279010411368118,
+      "c754f016fc5e5d8a98b15db8474086ae"
+    ],
+    "productivity/microsoft-office/SKILL.md": [
+      1796279010412236494,
+      8073,
+      8834400,
+      1796279010412236494,
+      "9bccd32cd61dd982fd13700f71b1cd4e"
+    ],
+    "productivity/meeting-action-items/SKILL.md": [
+      1796279010412180967,
+      3798,
+      8834402,
+      1796279010412180967,
+      "51406f94bc25b9f4255b1c08612236b2"
+    ],
+    "productivity/google-workspace/SKILL.md": [
+      1796279010411843993,
+      14241,
+      8834413,
+      1796279010411843993,
+      "32ece0e05f6ed76b19783ec8b3f91925"
+    ],
+    "productivity/collective-wisdom-install/SKILL.md": [
+      1796279010411580441,
+      7210,
+      8834901,
+      1796279010411580441,
+      "ad58e7e99724e2380f70e3e5ae0f6fa5"
+    ],
+    "productivity/document-to-action-items/SKILL.md": [
+      1796279010411602838,
+      3913,
+      8834415,
+      1796279010411602838,
+      "aed140e0f3db49b334eb4361d18fab3e"
+    ],
+    "productivity/box/SKILL.md": [
+      1796279010411399437,
+      11697,
+      8834888,
+      1796279010411399437,
+      "fbbb4fd55c5f733d3eb8505bab916754"
+    ],
+    "productivity/docx/SKILL.md": [
+      1796279010411650174,
+      10395,
+      8834904,
+      1796279010411650174,
+      "2ebaab2a653bcbfab9baf472d6ae5417"
+    ],
+    "productivity/pdf/SKILL.md": [
+      1796279010413078699,
+      15308,
+      8834440,
+      1796279010413078699,
+      "1e050a7169a74ce6e5b4ffa56ced11d4"
+    ],
+    "productivity/notion/SKILL.md": [
+      1796279010413001925,
+      14621,
+      8834919,
+      1796279010413001925,
+      "1fbd74ca16f4e8b76783a47ba5f80110"
+    ],
+    "productivity/product-price-monitor/SKILL.md": [
+      1796279010414039673,
+      4396,
+      8834442,
+      1796279010414039673,
+      "8ff58e988ddcd1e4396f57f0448ef197"
+    ],
+    "productivity/weekly-review-planning/SKILL.md": [
+      1796279010414100639,
+      3955,
+      8834444,
+      1796279010414100639,
+      "430e548f8f95bd83f3366fcfe2708452"
+    ],
+    "devops/sdlc-review/SKILL.md": [
+      1796279010410708151,
+      9073,
+      8834359,
+      1796279010410708151,
+      "4f6bbdf50453f1211664da81faa23dad"
+    ],
+    "media/DESCRIPTION.md": [
+      1796279010411030097,
+      139,
+      8834743,
+      1796279010411030097,
+      "b81c64a758bcccdc7efb83ba5e48d779"
+    ],
+    "media/gif-search/SKILL.md": [
+      1796279010411064212,
+      2720,
+      8834882,
+      1796279010411064212,
+      "cdb8d2856d53767e12e64c0ab32f3d3b"
+    ],
+    "media/songsee/SKILL.md": [
+      1796279010411088404,
+      2336,
+      8834884,
+      1796279010411088404,
+      "410a4e500131c60b73edcfeed125cfa3"
+    ],
+    "media/youtube-content/SKILL.md": [
+      1796279010411110802,
+      4377,
+      8834356,
+      1796279010411110802,
+      "4ef8e7097f3f8066e17337cb83dcd078"
+    ],
+    "academy1-session/SKILL.md": [
+      1796279010403514428,
+      14259,
+      8834859,
+      1796279010403514428,
+      "1b298d0d436565986f334dc59f94db91"
     ]
   },
   "skills": [
