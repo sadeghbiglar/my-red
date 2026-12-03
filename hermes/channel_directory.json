@@ -1,25 +1,7 @@
 {
-  "updated_at": "2026-12-03T11:48:01.860520",
+  "updated_at": "2026-12-03T18:34:05.537032",
   "platforms": {
     "telegram": [
-      {
-        "id": "100651143",
-        "name": "M A",
-        "type": "dm",
-        "thread_id": null
-      },
-      {
-        "id": "-1004376120571",
-        "name": "گروه تیم",
-        "type": "group",
-        "thread_id": null
-      },
-      {
-        "id": "-1004420955221",
-        "name": "بچه ها",
-        "type": "group",
-        "thread_id": null
-      },
       {
         "id": "6736779443",
         "name": "Sadegh Biglar",
