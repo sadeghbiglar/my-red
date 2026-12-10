@@ -6,14 +6,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-17T21:59:08.208814+00:00",
     "last_reused_patch_generation": 18,
-    "last_used_at": "2026-12-09T03:22:22.359677+00:00",
-    "last_viewed_at": "2026-12-09T03:22:22.357689+00:00",
+    "last_used_at": "2026-12-09T20:05:55.300209+00:00",
+    "last_viewed_at": "2026-12-09T20:05:55.299083+00:00",
     "patch_count": 18,
     "patch_generation": 18,
     "pinned": false,
     "state": "active",
-    "use_count": 71,
-    "view_count": 71
+    "use_count": 73,
+    "view_count": 73
   },
   "academy1-session": {
     "archived_at": null,
@@ -22,14 +22,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-17T21:59:01.760508+00:00",
     "last_reused_patch_generation": 15,
-    "last_used_at": "2026-12-09T03:22:22.361255+00:00",
-    "last_viewed_at": "2026-12-09T03:22:22.358793+00:00",
+    "last_used_at": "2026-12-09T20:05:20.572251+00:00",
+    "last_viewed_at": "2026-12-09T20:05:20.570125+00:00",
     "patch_count": 15,
     "patch_generation": 15,
     "pinned": false,
     "state": "active",
-    "use_count": 55,
-    "view_count": 55
+    "use_count": 56,
+    "view_count": 56
   },
   "agent-docs-audit": {
     "archived_at": "2026-11-20T16:00:25.370611+00:00",
