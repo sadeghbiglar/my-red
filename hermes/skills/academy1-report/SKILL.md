@@ -65,6 +65,22 @@ or check `my-red/hermes/` — editing only the local copy is a temporary fix.
   if it is down; it restarts only when HTTP != 200. Install, health endpoint, and the
   backup/restore wiring: `references/reserve-service.md`.
 
+**A down `:8000` / `:8080` on a freshly booted runner is usually not a failure** —
+the boot workflow installs them LATER than the point where the session starts. Steps
+run in order: gateway (7) -> seed (8) -> `13b` reserve install+restore -> `14`
+Laravel serve -> `14b` autopilot. Check how far the run has got before "fixing"
+anything:
+```bash
+uptime -p
+ps -eo pid,etimes,cmd | grep -E 'Runner.Worker|_temp/.*\.sh' | grep -v grep
+tail -20 "$(ls -t /home/runner/work/_temp/*.sh | head -1)"   # current step's script
+```
+If step `13b`/`14` has not run yet, starting the service yourself is harmless but
+redundant — `deploy.sh` is idempotent and step `13b` will re-copy the same repo DB
+over it. Do NOT start driving `next[0]` by hand while the workflow is still before
+step `14b`: the boot autopilot will take the same issue against the same working tree
+and the same sqlite test database.
+
 ## 1c. Finish the job — do not hand back a command the user could have run
 When the user asks for an install, fix, or cleanup here, they are asking for it to be
 **done**, not for a recipe. This skill exists because an earlier pass ended with "run
