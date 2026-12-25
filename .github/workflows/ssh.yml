@@ -528,9 +528,20 @@ jobs:
           fi
 
       - name: 15. Server Keep-Alive (300m)
+        # Polls the ACADEMY_STOP repo variable once a minute so the desktop app
+        # can request a GRACEFUL stop: breaking out of this loop lets step 16
+        # (backup) and step 17 (Tailscale logout) run before the runner dies.
+        # Any API error is ignored — the loop simply keeps the server alive.
+        env:
+          GH_TOKEN: ${{ secrets.MY_PAT }}
         run: |
           for i in {1..300}; do
             sleep 60
+            if [ -n "$GH_TOKEN" ] && gh api "repos/${{ github.repository }}/actions/variables/ACADEMY_STOP" --jq .value 2>/dev/null | grep -qx '1'; then
+              gh api -X PATCH "repos/${{ github.repository }}/actions/variables/ACADEMY_STOP" -f value=0 >/dev/null 2>&1 || true
+              echo 'Stop requested via ACADEMY_STOP=1 — leaving keep-alive so step 16 can back up.'
+              break
+            fi
             echo "[$i/300] Server is active (SSH + Laravel on port 8000)..."
           done
 
