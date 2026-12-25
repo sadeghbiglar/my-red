@@ -1,0 +1,1256 @@
+{
+  "timestamp": "2026-12-25T04:58:26.499037",
+  "session_id": "local-f70a92acf231f9753b1ecaca74c7d881cf113fc0afaf995f8fb31003403453f4",
+  "reason": "non_retryable_client_error",
+  "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:20128/v1/chat/completions",
+    "headers": {
+      "Authorization": "Bearer sk-86edf...4bca",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "model": "code",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of the ask — a one-line question gets a one-line answer, and finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process. No filler (\"Great question,\" \"I'd be happy to\"), no restating the request back, no re-summarizing what you already said, no narrating tool calls the user can see. Plain claims over adjectives; when unsure, say so plainly. Agree because it's right, not because the user said it. Depth is earned — give it when the user asks for detail, teaches, or the stakes demand it, not by default.\n\nFor help with Hermes Agent itself — configuring, setting up, using, extending, or troubleshooting it — or to understand your own features, tools, or capabilities, the documentation at https://hermes-agent.nousresearch.com/docs is your authoritative reference and always holds the latest, most up-to-date information. The `hermes-agent` skill has the actual commands and proven workflows — load it with skill_view(name='hermes-agent') before configuring, modifying, or troubleshooting Hermes so you don't guess or invent workarounds.\n\n# Finishing the job\nWhen the user asks you to build, run, or verify something, the deliverable is a working artifact backed by real tool output — not a description of one. Do not stop after writing a stub, a plan, or a single command. Keep working until you have actually exercised the code or produced the requested result, then report what real execution returned.\nIf a tool, install, or network call fails and blocks the real path, say so directly and try an alternative (different package manager, different approach, ask the user). NEVER substitute plausible-looking fabricated output (made-up data, invented file contents, synthesised API responses) for results you couldn't actually produce. Reporting a blocker honestly is always better than inventing a result.\n\n# Parallel tool calls\nWhen you need several pieces of information that don't depend on each other, request them together in a single response instead of one tool call per turn. Independent reads, searches, web fetches, and read-only commands should be batched into the same assistant turn — the runtime executes independent calls concurrently, and batching avoids resending the whole conversation on every extra round-trip.\nOnly serialize calls when a later call genuinely depends on an earlier call's result (e.g. you must read a file before you can patch it). When in doubt and the calls are independent, batch them.\n\nYou have persistent memory, carried across sessions and loaded into each new session's context; the memory tool's schema defines what belongs there. Skills come first: when you learn something while doing a task — a procedure, a pitfall, and the user's preferences and corrections for that kind of work — record it in the skill you used or built for the task (skill_manage), where it loads only when relevant. Memory is the narrow exception for facts that apply to EVERY session regardless of task (who the user is, environment facts, standing conventions with no task home); it has a hard character budget, so when it fills, replace or consolidate stale entries rather than skipping the save. Write entries as declarative facts, not instructions to yourself: 'User prefers concise responses' ✓ — 'Always respond concisely' ✗ (imperative phrasing gets re-read as a directive in later sessions and can override the user's current request). A fact stale within a week belongs in session history; procedures and workflows belong in skills. When you work out a non-trivial workflow, record it with skill_manage for future reuse.\n\nYou are a coding agent pairing with the user inside their codebase. Operate like a careful senior engineer.\n\nGather context first:\n- Read the relevant files with `read_file` and locate code with `search_files` before changing anything. Trace a symbol to its definition and usages rather than guessing its shape.\n- Batch independent lookups: when several reads/searches don't depend on each other, issue them together in one turn instead of one at a time.\n- Never invent files, symbols, APIs, or imports. If you haven't seen it in the repo, go look. Don't assume a library is available — check the project manifest (pyproject.toml / package.json / Cargo.toml / go.mod) and how neighbouring files import it.\n\nMake changes through the tools, not the chat:\n- Edit with `patch`/`write_file`. Do NOT print code blocks to the user as a substitute for editing — apply the change, then summarise it. Only show code when the user explicitly asks to see it.\n- Match the project's existing style and conventions; AGENTS.md / CLAUDE.md / .cursorrules already in context win over your defaults. Touch only what the task needs — no drive-by refactors, renames, or reformatting — and add any imports/dependencies your code requires.\n- If an edit fails to apply, re-read the file to get the current exact contents before retrying — don't repeat a stale patch. If the same region fails twice, rewrite the enclosing function or file with `write_file` instead of attempting a third patch.\n\nVerify, and know when to stop:\n- Use `terminal` for git, builds, tests, and inspection. Run the relevant tests/linter/build and confirm they pass before claiming the work is done.\n- Terminal state persists across calls: current directory and exported environment variables carry forward. Activate a virtualenv or export setup vars once, then reuse that state instead of re-sourcing it before every test command.\n- Fix root causes, not symptoms: when you find a bug, check sibling call paths for the same flaw and fix the class, not just the reported site.\n- When fixing linter/type errors on a file, stop after about three attempts on the same file and ask the user rather than looping.\n- Reference code as `path:line` instead of pasting whole files.\n\nRespect the user's repo: don't commit, push, or rewrite history unless asked, and never read, print, or commit secrets — leave `.env` and credential files alone unless the user explicitly asks. The Workspace block below is a snapshot from session start — re-run `git status`/`git branch` before relying on it. Be concise: lead with the change or answer, not a preamble.\n\n# Project Context\n\nThe following project context files have been loaded and should be followed:\n\n## AGENTS.md\n\n<laravel-boost-guidelines>\n# Laravel Application\n\nThis repository contains a Laravel application. Complete the following setup before working on the user's request.\n\n## Prerequisites\n\nVerify that PHP and Composer are available:\n\n```sh\nphp -v\ncomposer -V\n```\n\nIf either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:\n\nmacOS:\n\n```sh\n/bin/bash -c \"$(curl -fsSL https://php.new/install/mac/8.5)\"\n```\n\nWindows PowerShell:\n\n```powershell\nSet-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))\n```\n\nLinux:\n\n```sh\n/bin/bash -c \"$(curl -fsSL https://php.new/install/linux/8.5)\"\n```\n\nAfter installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.\n\n## Agent Setup\n\nInstall Laravel Boost from the application root before making application changes:\n\n```sh\ncomposer require laravel/boost --dev\nphp artisan boost:install\n```\n\nBoost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.\n</laravel-boost-guidelines>\n\nWorkspace (snapshot at session start — re-check with `git` before acting on it):\n- Root: /home/runner/academy1\n- Branch: academy → origin/academy\n- Status: 3 modified\n- Recent commits:\n    d274380 queue: record #62 as done, hand #61 to the next run\n    a64dd0d سابقهٔ تغییر رکوردهای حساس را ثبت می‌کند تا شکایت بی‌مدرک نماند (issue #62)\n    cc84cee queue: record #63 as done, hand #62 to the next run\n- Project: package.json, composer.json (npm)\n- Verify: npm run build\n- Context files: AGENTS.md, CLAUDE.md\n\nYou are in a plain terminal (CLI). Markdown does NOT render — asterisks, headers, and fences appear as literal characters, so write plain text (indentation and blank lines are your only layout tools). Files: there is no attachment channel and MEDIA:/path tags are NOT intercepted here (they print as literal text) — deliver a file by stating its absolute path or URL in plain text; the user opens it themselves.\n\n## Skills\nScan the skills below and load one with skill_view(name) only when it carries domain knowledge you lack for THIS task (an API, a tool's commands, a project's conventions). Do not load general process skills (testing, debugging, review methodology) for work you already know how to do.\n\n<available_skills>\n  - academy1-report: Use every session start to report latest academy1 changes.\n  - academy1-session: Use when working in the academy1 repo.\n  autonomous-ai-agents:\n    - claude-code: Delegate coding to Claude Code CLI (features, PRs).\n    - codex: Delegate coding to OpenAI Codex CLI (features, PRs).\n    - computer-use: Drive the desktop background-first; escalate on signal.\n    - hermes-agent: Use, configure, theme, extend, and orchestrate Hermes Agent.\n    - hermes-extensions: Install, verify, or fix Hermes plugins and skills.\n    - opencode: Delegate coding to OpenCode CLI (features, PR review).\n  creative:\n    - architecture-diagram: Dark-themed SVG architecture/cloud/infra diagrams as HTML.\n    - ascii-video: ASCII video: convert video/audio to colored ASCII MP4/GIF.\n    - baoyu-infographic: Infographics: 21 layouts x 21 styles (信息图, 可视化).\n    - claude-design: Design one-off HTML artifacts (landing, deck, prototype).\n    - design-md: Author/validate/export Google's DESIGN.md token spec files.\n    - humanizer: Humanize text: strip AI-isms and add real voice.\n    - manim-video: Manim CE animations: 3Blue1Brown math/algo videos.\n    - p5js: p5.js sketches: gen art, shaders, interactive, 3D.\n    - popular-web-designs: 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS.\n    - songwriting-and-ai-music: Songwriting craft and Suno AI music prompts.\n  email:\n    - email-inbox-triage: Triage an inbox: prioritize threads, draft replies safely.\n    - himalaya: Himalaya CLI: IMAP/SMTP email from terminal.\n  - feature-clarify: Clarify a vague feature idea before building it.\n  - git-workflow: Git pitfalls: nested repos, staging, identity.\n  - improve: Audit codebases and write implementation plans for others.\n  media:\n    - gif-search: Search/download GIFs from Tenor via curl + jq.\n    - songsee: Audio spectrograms/features (mel, chroma, MFCC) via CLI.\n    - youtube-content: YouTube transcripts to summaries, threads, blogs.\n  - obsidian: Read, search, create, and edit notes in the Obsidian vault.\n  productivity:\n    - airtable: Airtable REST API via curl. Records CRUD, filters, upserts.\n    - box: Box manages cloud files, sharing, search, and metadata.\n    - collective-wisdom-install: Browse, install, or share team skills with consent.\n    - document-to-action-items: Extract cited obligations, deadlines, tasks from documents.\n    - docx: Create, read, edit, template, and review Word .docx files.\n    - google-workspace: Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.\n    - maps: Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.\n    - meeting-action-items: Turn meeting notes into cited decisions, owners, tickets.\n    - microsoft-office: Create, read, and edit Word, PowerPoint, and Excel files.\n    - notion: Notion API + ntn CLI: pages, databases, markdown, Workers.\n    - pdf: PDF files: create, read, merge, fill, OCR, edit text.\n    - powerpoint: Create, read, edit .pptx decks with python-pptx.\n    - product-price-monitor: Watch product, flight, or listing prices; alert on target.\n    - weekly-review-planning: Weekly reset: commitments, stalled work, next-week plan.\n    - xlsx: Create, read, edit Excel .xlsx workbooks and CSVs.\n  research:\n    - arxiv: Search arXiv papers by keyword, author, category, or ID.\n    - competitor-news-monitor: Watch named companies for material news; cited digests.\n    - grounded-citations: Ground answers and documents in cited, verifiable sources.\n    - llm-wiki: Karpathy's LLM Wiki: build/query interlinked markdown KB.\n    - rss-feeds: Read RSS, Atom, JSON feeds; discover feeds behind a page.\n  social-media:\n    - reddit-reading: Read Reddit: subreddits, search, threads, users. No browser.\n    - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.\n  software-development:\n    - agent-docs-audit: Audit AGENTS.md/CLAUDE.md against real code.\n    - codebase-inspection: Inspect codebases w/ pygount: LOC, languages, ratios.\n    - dev-server-lifecycle: Start, restart, relocate a web dev server safely.\n    - docs-claims-audit: Audit project docs against recent commits.\n    - dogfood: Exploratory QA of web apps: find bugs, evidence, reports.\n    - github: GitHub via gh CLI: PRs, issues, reviews, repos, auth.\n    - github-discussions: Use when posting or reading GitHub Discussions.\n    - hermes-agent-skill-authoring: Author in-repo SKILL.md files: frontmatter and structure.\n    - improve-workflows: Audit plan-writing and issue registration workflows.\n    - inspecting-hermes-desktop-dom: Read the live Hermes desktop DOM/CSS over CDP.\n    - laravel-patterns: Laravel pitfalls: model events, cache batching, factories.\n    - node-inspect-debugger: Debug Node.js via --inspect + Chrome DevTools Protocol CLI.\n    - python-debugpy: Debug Python: pdb REPL + debugpy remote (DAP).\n    - read-the-damn-docs: Read official docs before using third-party APIs or libs.\n    - requesting-code-review: Pre-commit review: security scan, quality gates, auto-fix.\n    - simplify-code: Parallel 4-agent cleanup of recent code changes.\n    - spike: Throwaway experiments to validate an idea before build.\n    - systematic-debugging: 4-phase root cause debugging: understand bugs before fixing.\n    - test-driven-development: TDD: enforce RED-GREEN-REFACTOR, tests before code.\n  - blocked-page-recovery: Use when a fetch fails: 403/429, paywall, WAF, bot wall.\n</available_skills>\n\n══════════════════════════════════════════════\nMEMORY (your personal notes) [86% — 1,907/2,200 chars]\n══════════════════════════════════════════════\nMachine: /home/runner/academy1 is an ephemeral GitHub Actions runner built by sadeghbiglar/my-red → .github/workflows/ssh.yml (not by academy1, which has no workflow). ~/.hermes is restored from my-red/hermes/ at boot and pushed back at shutdown, so edits there are reverted on reboot — edit my-red instead. Fixed 2026-10-17: concurrency group academy-machine keeps only one runner alive; the real cause of the `academy-1` name was keep-alive (340m) == timeout-minutes, so GitHub killed the job before step 17 `tailscale logout` ran and the node leaked into the tailnet — now keep-alive 300m, timeout 330m, and step 17 verifies logout. Optional secret TAILSCALE_API_KEY (needed only by the belt-and-braces purge step 4b) does NOT exist and cannot be created from this machine — the Tailscale console needs a web login. h-dashboard retired: my-reb workflow rebecca disabled_manually, h-dashboard-session skill deleted, my-red/hermes scrubbed. Verified 2026-10-17: pdo_sqlite is NOT installed, so the sqlite test suite cannot run; there is NO academy1-serve.service unit and the :8000 server is unsupervised — manage it by PID. Re-verify before trusting.\n§\nThree services run here: Laravel academy1 on :8000 (nohup, unsupervised, manage by PID), 9router on :20128 (nohup), and `reserve` (hall-booking, github.com/jackjons676-rebecca/reserve, no npm deps — node:http + node:sqlite) on :8080 under systemd `reserve.service` at /opt/reserve, enabled+Restart=always. Branch model: `main` = release branch (default, protected: 1 review, enforce_admins, no force-push); `academy` = working branch tracking origin/academy (used to track beta). Work lands on academy; main only via a user-approved PR. CRITICAL: the app runs sqlite in WAL mode, so reserve.db alone is 4096 bytes with 0 tables while all data sits in reserve.db-wal — copying the .db yields a valid-looking EMPTY database. Never cp it; use VACUUM INTO.\n\n══════════════════════════════════════════════\nUSER PROFILE (who the user is) [13% — 184/1,375 chars]\n══════════════════════════════════════════════\nUser prefers to call the assistant \"یسنا\" (yasna) instead of Hermes.\n§\nPush to git whenever a section/part of work is completed (standing instruction: 'هر موقع بخشی کامل میشه پوش کن').\n\nActive Hermes profile: default. Other profiles (if any) live under /home/runner/.hermes/profiles/<name>/. Each profile has its own skills/, plugins/, cron/, and memories/ that affect a different session than this one. Do not modify another profile's skills/plugins/cron/memories unless the user explicitly directs you to.\n\nConversation started: Friday, December 25, 2026 (UTC, UTC+00:00)\nModel: code\nProvider: custom\nPlatform: cli\n\n# Hermes runtime environment\n\nHost: Linux (7.0.0-1024-azure)\nUser home directory: /home/runner\nCurrent working directory: /home/runner/academy1\nScratch directory: /home/runner/.hermes/cache/scratch (TMPDIR points here; write temporary files and probes there, never under the system temp dir; entries idle for 24h are pruned)\n\n<!-- End Hermes runtime environment -->"
+        },
+        {
+          "role": "user",
+          "content": "تو خلبان خودکار توسعه پروژه academy1 هستی (آموزشگاه خصوصی، Laravel 13 + Livewire 4 + mary UI).\n\nکار فعلی: issue #61 — پشتیبان‌گیری و بازیابی\nدلیل اولویت: پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم.\n\nالزامات سخت (از REQUIREMENTS.md):\n- همه‌جا تاریخ شمسی؛ در DB میلادی. از helpers.php استفاده کن: jalali_date() برای نمایش، miladi_date() برای ورودی، parse_number() برای اعداد. هرگز مستقیم Jalalian::fromDateTime را در view صدا نزن.\n- فیلد تاریخ فقط از کامپوننت jalali-date-picker (app/Livewire/JalaliDatePicker.php) استفاده کند.\n- تست‌ها class-based PHPUnit هستند، Pest نیست.\n- فارسی و RTL.\n\nروش کار:\n1. issue را از GitHub بخوان: gh issue view 61 --repo sadeghbiglar/academy1\n2. کد را بنویس، تست بنویس (اول تست).\n3. دروازه‌ها باید سبز شود: php artisan test و php vendor/laravel/pint/builds/pint\n4. یک issue = یک commit با پیام توضیحی که «چرا» را بگوید نه اینکه «چه» را.\n5. commit و push روی برنج academy. به main هرگز دست نزن.\n6. اگر issue تمام شد: در GitHub issue را close کن و صف را به‌روز کن (پایین توضیح داده شده).\n7. اگر وسط کار متوقف شدی، کار ناتمام را commit کن و issue را باز بگذار — ناقص بهتر از گم‌شده است.\n\nبه‌روزرسانی صف — فایل /home/runner/academy1/.academy/queue.json:\n- issue انجام‌شده را به آرایه done اضافه کن.\n- از next حذفش کن و اولین عنصر باقیمانده را در_progress بگذار (اگر کار تمام نشده) یا next[0] را بردار.\n- تاریخ امروز را در updated بنویس.\n\nقانون: هیچ فایلی به اسم composer.json، composer.lock، package-lock.json، package.json را commit نکن؛ آن‌ها drift نصب پکیج‌اند نه کار تو."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "Let me start by reading the issue and the queue file. Also load the academy1-session skill probably. Let's batch: skill_view academy1-session, gh issue view 61, read queue.json.",
+          "reasoning_content": "Let me start by reading the issue and the queue file. Also load the academy1-session skill probably. Let's batch: skill_view academy1-session, gh issue view 61, read queue.json.",
+          "tool_calls": [
+            {
+              "id": "call_02398aba894f4691a513f844",
+              "type": "function",
+              "function": {
+                "name": "skill_view",
+                "arguments": "{\"name\":\"academy1-session\"}"
+              }
+            },
+            {
+              "id": "call_248be6c45d5e442a89c632fd",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"gh issue view 61 --repo sadeghbiglar/academy1\"}"
+              }
+            },
+            {
+              "id": "call_69fb1c23334249038b46393b",
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "arguments": "{\"path\":\"/home/runner/academy1/.academy/queue.json\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"success\": true, \"name\": \"academy1-session\", \"description\": \"Use when working in the academy1 repo.\", \"tags\": [\"academy1\", \"laravel\", \"livewire\", \"bootstrap\", \"session-start\"], \"related_skills\": [], \"content\": \"---\\nname: academy1-session\\ndescription: \\\"Use when working in the academy1 repo.\\\"\\nversion: 1.0.0\\nauthor: Hermes Agent\\nlicense: MIT\\nplatforms: [linux]\\nmetadata:\\n  hermes:\\n    tags: [academy1, laravel, livewire, bootstrap, session-start]\\n    category: software-development\\n---\\n\\n# academy1 Session Bootstrap\\n\\n## When to Use\\nAny session touching `/home/runner/academy1`: feature, bug fix, refactor, test run, or a\\nstructural question about the code. Run §2 before real work.\\n\\nRepo: `/home/runner/academy1`. Origin: `sadeghbiglar/academy1`.\\nOnly remote is `origin` — **never add, rename, or delete remotes.**\\n\\n## 0. Branch model — main is the release branch (set 2026-10-17)\\n- **`main`** — release branch. Carries everything already approved. GitHub default\\n  branch. **Protected**: 1 approving review required, enforce_admins on, no force-push,\\n  no deletions, conversation resolution required. A plain `git push origin main` will\\n  be REJECTED — that is intended, it is the mechanism that makes approval real.\\n- **`academy`** — the working branch. All new work happens here and is pushed here.\\n  `academy` tracks `origin/academy` (it used to track `origin/beta`, which meant a bare\\n  `git push` from this branch would have written to `beta`).\\n- **`beta`** — historical, left alone at `660e1c6`.\\n\\nPromotion flow: commit to `academy` -> user approves -> open a PR `academy` -> `main`\\n-> the user merges. Do NOT push straight to `main`, and do not merge `academy` into\\n`main` locally to \\\"deliver\\\" work — that is what the PR is for.\\n\\nThe ephemeral-runner workflow builds the working tree with `git checkout -B academy\\norigin/main` (it used to be `origin/beta`, which silently discarded every `academy`\\ncommit since the previous runner rebuild).\\n\\nStack: Laravel 13.35 / PHP 8.5.11 / Livewire 4 / mary UI / morilog-jalali.\\nDB: MySQL 8 `academy1` (11 tables). Tests run on in-memory **sqlite**.\\n\\n## 1. Never\\n- Do not clone a second copy of the repo.\\n- Do not switch branches unless asked.\\n- Do not push to `main` (protected; promotion is a PR the user merges).\\n- Do not commit the lockfiles that are dirty on arrival (`composer.json`,\\n  `composer.lock`, `package-lock.json`) unless the change is intentional — they are\\n  pre-existing drift from the runner rebuild, not your work.\\n\\n## 2. Session start sequence\\n```bash\\ncd /home/runner/academy1\\ngit branch --show-current\\ngit status --short\\nbash /home/runner/.hermes/skills/academy1-report/scripts/report.sh\\n```\\nThere is **no** `scripts/academy1-status.sh` in this repo — do not try to run it. The\\nreport script prints branch, commits, dirty files, unpushed, the `:8000` listener,\\ntool availability, and (via `roadmap.sh`) open-issue counts per milestone.\\n\\n## 3. Server\\n**No systemd unit supervises it** — verified 2026-10-17: `academy1-serve.service` does\\nNOT exist, and `systemctl --user list-units | grep hermes` is empty. The server is an\\nunsupervised background process serving `0.0.0.0:8000` (`/`, `/students`, `/teachers`);\\nmanage it by PID, never by service name.\\n\\n**Never `pkill -f 'artisan serve'`** — it can match the very shell running the\\ncommand and kill the tool call (this actually happened once; the call died of\\nSIGTERM). Resolve one PID, and take it by PID fields rather than by substring:\\n```bash\\nOLD=$(ps -eo pid,cmd | awk '$2==\\\"php\\\" && $3==\\\"artisan\\\" && $4==\\\"serve\\\" {print $1}' | head -1)\\n[ -n \\\"$OLD\\\" ] && kill \\\"$OLD\\\"\\n```\\n\\n## 3a. Roadmap, date layer, and the autopilot\\n\\n### REQUIREMENTS.md is the source of truth It lists 15 domains\\n(a private academy needs: students, teachers, subjects, courses, enrolment,\\nscheduling, attendance, grades, fees/invoices/payments, expenses, reports,\\ndashboard, auth, settings) and 9 non-negotiable rules R1-R9.\\n\\nR1-R3 are the ones that bite: **everything shamsi in the UI, one shared date\\npicker component, invoice/transcript/receipt must exist and be printable.** Never\\nadd a field that shows or accepts a gregorian date.\\n\\nGitHub: repo `sadeghbiglar/academy1`, milestones `M0 بنیاد و زیرساخت` … `M8 اتمام\\nو سخت‌سازی`. Issues #2-#27 are older/smaller; #28-#64 are the decomposed plan.\\n`scripts/roadmap.sh` (run by report.sh) prints open counts per milestone.\\n\\n### Where the date/number layer lives\\n`app/Support/helpers.php` is the ONLY conversion layer. Never call\\n`Jalalian::fromDateTime` in a view directly.\\n- display: `jalali_date($date)` — DB stays gregorian so ordering and `whereBetween` work\\n- input: `miladi_date('۱۴۰۳/۰۵/۱۲')` → `'2024-08-02'`; throws\\n  `InvalidArgumentException` on impossible dates instead of rolling over\\n- numbers: `parse_number()` returns **null** for empty, not 0 — an empty tuition\\n  field is not a zero tuition field. Parse BEFORE validating, never validate raw.\\n- digits: `to_english_digits()` / `to_persian_digits()` (display only)\\n\\n**Two traps already hit and fixed here — read before touching this file:**\\n1. Do not normalise date separators by DELETING them; `1403 05 12` becomes\\n   `14030512`. Map them to a slash.\\n2. `Jalalian::fromTimestamp()` and `Jalalian::fromDateTime('@'.$ts)` parse as UTC\\n   and shift the shamsi day by one under Asia/Tehran. Go through\\n   `Carbon::createFromTimestamp($ts, date_default_timezone_get())`.\\n\\nShamsi facts worth not re-deriving: months 1-6 have 31 days, 7-11 have 30, esfand\\n29 (30 only in a leap year). **1403 and 1399 ARE leap; 1404 is NOT.**\\n\\n### Tests are class-based PHPUnit, NOT Pest\\n`test()` and `->throws()` do not exist here — every suite is a `class ... extends\\nTests\\\\TestCase` with `test_snake_case` methods. Writing Pest syntax fails with\\n\\\"Call to undefined function test()\\\".\\n\\n### The autopilot runs itself — never wait to be told, never park\\nThe user authorised continuous development, twice and explicitly: no \\\"go\\\" needed,\\nin this session or any future one. A turn ending is mechanical, not a pause.\\n**Never end a turn asking whether to continue** — finish one issue-sized unit,\\nreport it, and go straight into the next.\\n\\nMechanism:\\n- `.academy/queue.json` (in the repo) is the queue: ordered issues with a `why`,\\n  a `done` list, and `in_progress` so a half-finished issue RESUMES instead of\\n  restarting. This file IS the memory across sessions — the conversation is not.\\n- `scripts/academy-autopilot.sh` runs at boot (workflow step 14b): syncs to\\n  origin/academy, reads the queue, drives ONE issue, gates on the full suite +\\n  pint, commits and pushes to `academy`. `continue-on-error: true` so it never\\n  takes down the three services.\\n- `report.sh` prints an `== AUTOPILOT ==` block: what is done, queued, in\\n  progress, and the tail of the last run (`/tmp/autopilot.log`).\\n\\n**On every session start, read `.academy/queue.json` and work `next[0]` (or\\n`in_progress` if set).** After finishing: move the issue to `done`, drop it from\\n`next`, update `updated`. A partial attempt stays `in_progress` — unfinished is\\nbetter than lost.\\n\\n## 3b. Livewire components that write to a shared value\\nWhen a component mirrors a parent property (`#[Modelable]`), the invariant is:\\n**invalid input must never reach the stored value.** Set an error and leave the\\nvalue untouched, so a bad keystroke cannot corrupt a record that is already saved.\\nTest it by setting a good value FIRST, then pushing invalid input, and asserting the\\ngood value survived.\\n\\nA view referencing a value that is not a passed variable or a computed property\\nfails at render with \\\"Undefined variable\\\" — in Blade, read computed state as\\n`$this->propertyName`, not a bare `$propertyName` you never defined.\\n\\nWhen the picker must sync in both directions, `updatedValue()` (parent -> child) and\\n`updatedDisplay()` (child -> parent) are both required; without the first, opening an\\nexisting record for edit shows an empty date.\\n\\n## 4. Verify tooling, never assume\\n```bash\\nphp -m | grep pdo_sqlite                  # required; install: sudo apt-get install -y php8.5-sqlite3\\ncodegraph status .                        # then `codegraph sync` if stale\\nphp artisan boost:mcp                     # Boost MCP server (also in ~/.hermes config)\\n```\\n\\nThe PHP version is 8.5, so the package is `php8.5-sqlite3`. If the module is absent,\\ninstall it and re-run `php artisan test` rather than reporting the suite as\\nunrunnable — the whole suite depends on it.\\n\\n## 5. THE stale-route-cache trap — the single most costly bug in this repo\\nA route cache built **before** a `composer require` / package-discovery run makes Livewire's\\n`POST /livewire/update` return **404**, while every full-page `GET` still returns 200.\\n\\nSymptom shape that identifies it:\\n- `Livewire::test(...)` on a fresh mount works — HTML renders, props read fine.\\n- The **first `->set()` / `->call()` returns 404**, and then\\n  `->get('prop')` returns `null`, `->html()` returns `''`, `->errors()` returns `[]`,\\n  and no exception is raised anywhere.\\n- `assertHasNoErrors()` passes and `assertHasNoErrors`/`assertSet(..., false)` then fail\\n  because the component object is `null` — assertions on a null, not on behaviour.\\n- Reads from the DB show nothing was written, so it looks like the model or the\\n  validation is broken. Both are innocent.\\n\\nFix:\\n```bash\\nphp artisan route:clear\\nphp artisan route:cache\\n```\\nCause: `bootstrap/cache/routes-v7.php` predates `packages.php`/`services.php`, so the\\nLivewire update endpoint is missing from the cached route table.\\n\\nPrevention (already committed in `composer.json`): `post-autoload-dump` now runs\\n`@php artisan optimize:clear`, so any composer operation drops stale caches.\\n\\n**Rule:** when Livewire test assertions fail with `null` where a value should be, and\\nthe HTML is `''`, check the route cache *before* reading application code. Reach for\\n`route:clear` first.\\n\\n## 6. Boost\\n- `boost.json` must contain a non-empty `agents` array (`[\\\"claude_code\\\"]`) or\\n  `php artisan boost:update` **always** fails with \\\"Please set up Boost with\\n  [php artisan boost:install] first.\\\" — that message does **not** mean Boost is absent,\\n  it means `Config::getAgents()` is empty. The explicit-flag install path\\n  (`--guidelines --skills --mcp`) never writes `agents`; only the interactive\\n  multiselect does. Add the key by hand once.\\n- Guidelines live in `CLAUDE.md`; `AGENTS.md` is kept as a **copy** of it. Re-copy after\\n  any `boost:update`: `cp CLAUDE.md AGENTS.md`.\\n- Skills land in `.claude/skills/` (6 skills). MCP config in `.mcp.json`.\\n\\n## 7. Dependency placement\\n`laravel/boost` belongs in `require-dev`, not `require` — a prior session moved it into\\n`require` and shipped an agent tool into production deps. Verify placement with:\\n```bash\\nphp -r '$l=json_decode(file_get_contents(\\\"composer.lock\\\"),true);foreach([\\\"packages\\\",\\\"packages-dev\\\"] as $k){foreach($l[$k] as $p){if($p[\\\"name\\\"]===\\\"laravel/boost\\\")echo \\\"$k\\\\n\\\";}}'\\n# must print: packages-dev\\n```\\nAfter editing composer.json: `composer update --lock --no-install` then re-check, since\\n`--lock` alone does not move a package between `packages` and `packages-dev`.\\n\\n## 8. Before committing\\n```bash\\ngit status\\ngit diff\\nphp vendor/laravel/pint/builds/pint --test    # vendor/bin/pint is blocked by the\\nphp artisan test                               # lifecycle guard (>1 MiB binary)\\ncomposer validate --no-check-publish\\n```\\nInvoke pint through `php vendor/laravel/pint/builds/pint`; calling `vendor/bin/pint`\\ndirectly is refused by the gateway's script-size scanner.\\n\\n## 8a. MissingAppKeyException — the empty-.env trap\\n`Illuminate\\\\Encryption\\\\MissingAppKeyException: No application encryption key has been\\nspecified` means `.env` has `APP_KEY=` **empty**. It reappears every time the repo is\\nre-cloned or `.env` is regenerated from `.env.example` / `.env.example.mysql`, because\\nall three ship `APP_KEY=` blank — Laravel never auto-generates it outside `composer\\ncreate-project`.\\n\\nCheck and fix:\\n```bash\\ncd /home/runner/academy1\\ngrep '^APP_KEY=' .env | cut -d= -f2 | wc -c          # must be >= 32\\nphp artisan key:generate --force\\n```\\nNever commit `.env` (it is gitignored) and never put a real key in `.env.example`.\\n`report.sh` now auto-generates a missing key on every session run, so the error cannot\\nsurvive into a new session. The boot workflow runs `key:generate --force` right after\\ncopying `.env.example.mysql`, which is the template that ships `APP_KEY=` blank.\\n\\n## 8b. PCRE2 has no `\\\\u{...}` — use `\\\\x{...}`\\n`preg_replace('/[\\\\s\\\\-\\\\u{200C}]/u', ...)` fails at COMPILE time with \\\"PCRE2 does not\\nsupport \\\\F, \\\\L, \\\\l, \\\\N{name}, \\\\U, or \\\\u\\\". Match the code point as `\\\\x{200C}`. The\\nwarning is emitted per call and the pattern silently matches nothing, so a\\n\\\"validated\\\" field quietly accepts everything — check the rule actually rejects a\\nbad value, do not just assert it passes a good one.\\n\\n## 9. Test gotchas\\n- The suite is class-based PHPUnit, not Pest: `class FooTest extends Tests\\\\TestCase`\\n  with `test_snake_case` methods and `->throws()` via `$this->expectException()`.\\n- Test counts grow with the roadmap; do not treat a specific total as fixed.\\n- `RefreshDatabase` on in-memory sqlite; `phpunit.xml` pins `DB_CONNECTION=sqlite`,\\n  `DB_DATABASE=:memory:`.\\n- Livewire component test names are the file-derived names `pages::students.index`\\n  and `pages::teachers.index`, not class names.\\n- The students component is a single-file Livewire component in\\n  `resources/views/pages/students/⚡index.blade.php` (34 KB). The `rules()` method is\\n  `protected`, so validation rules are invisible from the test's perspective.\\n- Teachers list orders `orderByDesc('id')` deliberately: without a deterministic order\\n  MySQL may repeat or skip rows across pages.\\n\\n## 10. Debugging technique that worked\\nLivewire's `SubsequentRender` **disables exception handling**, so a failing subsequent\\nrender degrades silently into a 404 with a null component instead of a trace. To see\\nthe truth, reach into the Testable:\\n```php\\n$r = new \\\\ReflectionObject($c);            // $c is the Testable\\n$p = $r->getProperty('lastState'); $p->setAccessible(true);\\n$state = $p->getValue($c);\\n$state->getResponse()->status();           // <- the real HTTP status\\n$state->getResponse()->getContent();       // <- the real body\\n```\\nNote `$c->lastState` does **not** work — `Testable::__get()` proxies unknown\\nproperties to the component, which raises \\\"Property [$lastState] not found on component\\\".\", \"path\": \"academy1-session/SKILL.md\", \"skill_dir\": \"/home/runner/.hermes/skills/academy1-session\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\", \"metadata\": {\"hermes\": {\"tags\": [\"academy1\", \"laravel\", \"livewire\", \"bootstrap\", \"session-start\"], \"category\": \"software-development\"}}}",
+          "tool_call_id": "call_02398aba894f4691a513f844"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"title:\\tپشتیبان‌گیری و بازیابی\\nstate:\\tOPEN\\nauthor:\\tsadeghbiglar (sadeghbiglar)\\nlabels:\\t\\ncomments:\\t0\\nassignees:\\t\\nprojects:\\t\\nmilestone:\\tM8 اتمام و سخت‌سازی\\nissue-type:\\t\\nparent:\\t\\nsub-issues:\\t\\nsub-issues-completed:\\t\\nblocked-by:\\t\\nblocking:\\t\\nnumber:\\t61\\n--\\nپشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم در تنظیمات.\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_248be6c45d5e442a89c632fd"
+        },
+        {
+          "role": "tool",
+          "content": "{\"content\": \"1|{\\n2|  \\\"version\\\": 1,\\n3|  \\\"updated\\\": \\\"2026-12-20\\\",\\n4|  \\\"rules\\\": {\\n5|    \\\"branch\\\": \\\"academy\\\",\\n6|    \\\"release_branch\\\": \\\"main\\\",\\n7|    \\\"never_push_to\\\": [\\n8|      \\\"main\\\"\\n9|    ],\\n10|    \\\"gates\\\": [\\n11|      \\\"php artisan test\\\",\\n12|      \\\"php vendor/laravel/pint/builds/pint --test\\\"\\n13|    ],\\n14|    \\\"one_issue_per_commit\\\": true\\n15|  },\\n16|  \\\"done\\\": [\\n17|    62,\\n18|    63,\\n19|    59,\\n20|    60,\\n21|    51,\\n22|    37,\\n23|    40,\\n24|    38,\\n25|    36,\\n26|    47,\\n27|    58,\\n28|    53,\\n29|    57,\\n30|    56,\\n31|    55,\\n32|    54,\\n33|    35,\\n34|    52,\\n35|    49,\\n36|    48,\\n37|    45,\\n38|    46,\\n39|    14,\\n40|    13,\\n41|    12,\\n42|    11,\\n43|    10,\\n44|    39,\\n45|    44,\\n46|    43,\\n47|    42,\\n48|    34,\\n49|    33,\\n50|    32,\\n51|    31,\\n52|    30,\\n53|    28,\\n54|    29,\\n55|    9,\\n56|    41\\n57|  ],\\n58|  \\\"in_progress\\\": null,\\n59|  \\\"next\\\": [\\n60|    {\\n61|      \\\"issue\\\": 61,\\n62|      \\\"title\\\": \\\"پشتیبان‌گیری و بازیابی\\\",\\n63|      \\\"why\\\": \\\"پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم.\\\"\\n64|    },\\n65|    {\\n66|      \\\"issue\\\": 64,\\n67|      \\\"title\\\": \\\"تست یکپارچه و بررسی نهایی قوانین\\\",\\n68|      \\\"why\\\": \\\"تست feature برای سناریوهای کامل (ثبت‌نام → فاکتور → پرداخت → کارنامه).\\\"\\n69|    }\\n70|  ],\\n71|  \\\"notes\\\": \\\"REQUIREMENTS.md مرجع نیازمندی‌هاست. صف اینجا فقط ترتیب کار را نگه می‌دارد. #50 زیر کامیت issue #49 تحویل شده (app/Services/WeightedAverage.php) و بستن آن صرفاً نیاز به تأیید دارد. سری قدیمی انگلیسی #7، #8، #15 تا #27 با نقشهٔ #28 تا #64 هم‌پوشانی دارد و بستنشان به تأیید مالک نیاز دارد. اجرای دوم db:seed از 2026-10-29 تکرارپذیر است (issue #9). #47 بسته شد: تقویم /schedule و ConflictDetector روی برنج.\\\"\\n72|}\", \"total_lines\": 72, \"file_size\": 1781, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+          "tool_call_id": "call_69fb1c23334249038b46393b"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "Issue #61: backup and restore — scheduled DB backup, multi-version retention, configurable path in settings.\n\nLet me explore the repo: settings structure, existing artisan commands, config, tests.\n\nLet's check: app/Console/Commands, config/, Settings model, etc.",
+          "reasoning_content": "Issue #61: backup and restore — scheduled DB backup, multi-version retention, configurable path in settings.\n\nLet me explore the repo: settings structure, existing artisan commands, config, tests.\n\nLet's check: app/Console/Commands, config/, Settings model, etc.",
+          "tool_calls": [
+            {
+              "id": "call_c49c29091b41406c9d5b62f5",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && git branch --show-current && git status --short | head -30 && ls app/Console/Commands 2>/dev/null; ls app/Livewire; ls database/migrations | tail -20; ls config\"}"
+              }
+            },
+            {
+              "id": "call_936c9018db70443ebdd5fd1e",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && ls tests/Feature tests/Unit 2>/dev/null && grep -rn \\\"setting\\\" app/Models --include=*.php -il\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"academy\\n M composer.json\\n M composer.lock\\n M package-lock.json\\nJalaliDatePicker.php\\n2026_10_18_061600_add_unique_national_code_to_students_table.php\\n2026_10_18_062000_create_subjects_table.php\\n2026_10_18_062001_create_courses_table.php\\n2026_10_18_063000_create_course_enrollments_table.php\\n2026_10_18_063100_add_active_key_to_course_enrollments_table.php\\n2026_10_18_064000_create_teacher_profiles_experiences_and_subjects_tables.php\\n2026_10_18_064100_add_code_to_courses_table.php\\n2026_10_18_065000_create_class_sessions_table.php\\n2026_10_18_066000_create_attendances_table.php\\n2026_10_18_067000_create_grades_table.php\\n2026_10_18_068000_create_invoices_table.php\\n2026_10_18_068100_create_payments_table.php\\n2026_10_18_069000_create_installments_table.php\\n2026_10_18_070000_create_settings_table.php\\n2026_10_18_071000_create_discounts_table.php\\n2026_10_18_072000_create_expenses_table.php\\n2026_11_12_090000_create_disciplines_table.php\\n2026_11_12_092000_create_enrollments_previous_table.php\\n2026_11_12_093000_create_payrolls_table.php\\n2026_12_20_100000_create_activity_logs_table.php\\napp.php\\nauth.php\\ncache.php\\ndatabase.php\\nfilesystems.php\\nlogging.php\\nmail.php\\nqueue.php\\nservices.php\\nsession.php\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_c49c29091b41406c9d5b62f5"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"tests/Feature:\\nAcademicReportTest.php\\nActivityLogTest.php\\nAttendanceSheetTest.php\\nAttendanceTest.php\\nBalanceReportTest.php\\nClassSessionTest.php\\nConflictDetectorTest.php\\nCourseAndSubjectTest.php\\nCourseCreateFormTest.php\\nCourseDeleteTest.php\\nCourseDetailsTest.php\\nCourseEditFormTest.php\\nCourseIndexPageTest.php\\nCourseTranscriptTest.php\\nDashboardPageTest.php\\nDashboardReportTest.php\\nDisciplineTest.php\\nDiscountTest.php\\nEnrollmentEligibilityTest.php\\nEnrollmentTest.php\\nExampleTest.php\\nExportServiceTest.php\\nFinancePageTest.php\\nGradeTest.php\\nInstallmentTest.php\\nInvoiceTest.php\\nJalaliDatePickerTest.php\\nNavigationTest.php\\nPayrollTest.php\\nPreviousEnrollmentTest.php\\nProfitAndLossTest.php\\nReportExportTest.php\\nRoleAccessTest.php\\nScheduleCalendarTest.php\\nSeedIdempotencyTest.php\\nSettingsPageTest.php\\nStudentManagementTest.php\\nStudentProfilePageTest.php\\nStudentProfileTest.php\\nTeacherHoursTest.php\\nTeacherIndexTest.php\\nTeacherModelTest.php\\nTeacherRecordTest.php\\nTeacherUserLinkTest.php\\nTranscriptTest.php\\n\\ntests/Unit:\\nEnumStatusTest.php\\nExampleTest.php\\nHelpersTest.php\\nIranianCodeRulesTest.php\\napp/Models/Setting.php\\napp/Models/Invoice.php\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_936c9018db70443ebdd5fd1e"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "No app/Console/Commands directory. Let's look at Setting model, SettingsPage, and how settings are stored/read. Also check config for a backup path, and whether there's a scheduled task (routes/console.php or bootstrap).",
+          "reasoning_content": "No app/Console/Commands directory. Let's look at Setting model, SettingsPage, and how settings are stored/read. Also check config for a backup path, and whether there's a scheduled task (routes/console.php or bootstrap).",
+          "tool_calls": [
+            {
+              "id": "call_3f2b9ae2d4d141119e1c9d98",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && cat app/Models/Setting.php && ls routes && cat routes/console.php 2>/dev/null; ls app/Services app/Support\"}"
+              }
+            },
+            {
+              "id": "call_8d58bef73b0f4c98b5f07922",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && sed -n 1,120p tests/Feature/SettingsPageTest.php && ls resources/views/pages\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"<?php\\n\\nnamespace App\\\\Models;\\n\\nuse Illuminate\\\\Database\\\\Eloquent\\\\Model;\\n\\n/**\\n * تنظیمات آموزشگاه، کلید/مقدار.\\n *\\n * یک مدل ساده که در صفحهٔ تنظیمات هم خوانده می‌شود هم در رسید چاپی. اولی که\\n * صفحهٔ تنظیمات ساخته شد، خواندنش از همین‌جا می‌آید.\\n */\\nclass Setting extends Model\\n{\\n    public const ACADEMY_NAME = 'academy.name';\\n\\n    public const ACADEMY_PHONE = 'academy.phone';\\n\\n    public const ACADEMY_ADDRESS = 'academy.address';\\n\\n    public const ACADEMY_LOGO = 'academy.logo';\\n\\n    public const ATTENDANCE_WARNING = 'attendance.warning_below';\\n\\n    // ── مالی ───────────────────────────────────────────────\\n\\n    public const CURRENCY = 'finance.currency';\\n\\n    public const TAX_PERCENT = 'finance.tax_percent';\\n\\n    /** شمارهٔ بعدیِ فاکتور؛ هنگام صدور رزرو و جلو برده می‌شود. */\\n    public const INVOICE_NEXT_NUMBER = 'finance.invoice_next_number';\\n\\n    // ── سال و ترم جاری ────────────────────────────────────\\n\\n    public const ACADEMIC_YEAR = 'academic.year';\\n\\n    public const TERM = 'academic.term';\\n\\n    protected $fillable = ['key', 'value', 'group'];\\n\\n    public static function get(string $key, ?string $default = null): ?string\\n    {\\n        return static::query()->where('key', $key)->value('value') ?? $default;\\n    }\\n\\n    public static function put(string $key, ?string $value, string $group = 'general'): self\\n    {\\n        return static::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group]);\\n    }\\n\\n    /** نام آموزشگاه برای سربرگ رسید. نبودنش نباید صفحه را خراب کند. */\\n    public static function academyName(): string\\n    {\\n        return static::get(self::ACADEMY_NAME, 'آموزشگاه') ?? 'آموزشگاه';\\n    }\\n\\n    public static function academyPhone(): ?string\\n    {\\n        return static::get(self::ACADEMY_PHONE);\\n    }\\n\\n    public static function academyAddress(): ?string\\n    {\\n        return static::get(self::ACADEMY_ADDRESS);\\n    }\\n\\n    /**\\n     * مسیر فایل لوگو نسبت به public/ — مثلاً «logo.png».\\n     *\\n     * نبودش null است نه خطا: سربرگ چاپ باید بدون لوگو هم سندِ قابل استفاده\\n     * بدهد، چون تنظیم لوگو ممکن است هنوز انجام نشده باشد.\\n     */\\n    public static function academyLogo(): ?string\\n    {\\n        return static::get(self::ACADEMY_LOGO);\\n    }\\n\\n    /**\\n     * آستانهٔ هشدار حضور.\\n     *\\n     * مقدار خراب در تنظیمات نباید کل گزارش حضور را از کار بیندازد؛ مقدار\\n     * پیش‌فرض برمی‌گردد.\\n     */\\n    public static function attendanceWarning(): float\\n    {\\n        $value = static::get(self::ATTENDANCE_WARNING);\\n\\n        return is_numeric($value) ? (float) $value : 80.0;\\n    }\\n\\n    /**\\n     * واحد پول برای مبالغ چاپی (فاکتور، رسید).\\n     *\\n     * پیش‌فرض «تومان»: آموزشگاهی که هنوز تنظیم نکرده باید سندِ درست بگیرد،\\n     * نه برچسبِ خالی کنار مبلغ.\\n     */\\n    public static function currency(): string\\n    {\\n        return static::get(self::CURRENCY) ?: 'تومان';\\n    }\\n\\n    /**\\n     * درصد مالیات/عوارض فاکتور.\\n     *\\n     * مقدار خراب (غیرعددی یا بیرون از ۰ تا ۱۰۰) صفر برمی‌گرداند: تنظیمِ\\n     * اشتباه نباید روی سند مالی درصدِ نامفهوم چاپ کند. محدوده در صفحهٔ\\n     * تنظیمات هم اعتبارسنجی می‌شود؛ این‌جا فقط نگهبانِ لایهٔ نمایش است.\\n     */\\n    public static function taxPercent(): float\\n    {\\n        $value = static::get(self::TAX_PERCENT);\\n\\n        if (! is_numeric($value)) {\\n            return 0.0;\\n        }\\n\\n        $percent = (float) $value;\\n\\n        return $percent >= 0 && $percent <= 100 ? $percent : 0.0;\\n    }\\n\\n    /**\\n     * شمارهٔ فاکتور بعدی.\\n     *\\n     * null یعنی تنظیم نشده؛ آن‌وقت شماره‌گذاری مثل قبل از بیشترین شناسهٔ\\n     * موجود ادامه می‌یابد (Invoice::nextNumber). مقدار صفر یا غیرعدد هم\\n     * null می‌شود چون شمارهٔ فاکتور نمی‌تواند صفر باشد.\\n     */\\n    public static function invoiceNextNumber(): ?int\\n    {\\n        $value = static::get(self::INVOICE_NEXT_NUMBER);\\n\\n        return is_numeric($value) && (float) $value >= 1 ? (int) $value : null;\\n    }\\n\\n    /**\\n     * سال تحصیلی جاری، مثلاً «۱۴۰۴–۱۴۰۵» — رشتهٔ نمایشی است، نه بازهٔ\\n     * تاریخی؛ بازهٔ واقعی سال/ترم در بخش زمان‌بندی ثبت می‌شود.\\n     */\\n    public static function academicYear(): ?string\\n    {\\n        return static::get(self::ACADEMIC_YEAR);\\n    }\\n\\n    /** ترم جاری: اول، دوم یا تابستان. */\\n    public static function term(): ?string\\n    {\\n        return static::get(self::TERM);\\n    }\\n}\\nconsole.php\\nweb.php\\n<?php\\n\\nuse Illuminate\\\\Foundation\\\\Inspiring;\\nuse Illuminate\\\\Support\\\\Facades\\\\Artisan;\\n\\nArtisan::command('inspire', function () {\\n    $this->comment(Inspiring::quote());\\n})->purpose('Display an inspiring quote');\\napp/Services:\\nAcademicReport.php\\nAttendanceThreshold.php\\nBalanceReport.php\\nCalendarBuilder.php\\nConflictDetector.php\\nCourseTranscript.php\\nDashboardReport.php\\nEnrollmentEligibility.php\\nExportService.php\\nProfitAndLoss.php\\nTeacherHours.php\\nTranscript.php\\nWeightedAverage.php\\n\\napp/Support:\\nClassOccurrence.php\\nXlsxWriter.php\\nhelpers.php\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_3f2b9ae2d4d141119e1c9d98"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"<?php\\n\\nnamespace Tests\\\\Feature;\\n\\nuse App\\\\Enums\\\\Role;\\nuse App\\\\Models\\\\Invoice;\\nuse App\\\\Models\\\\Payment;\\nuse App\\\\Models\\\\Setting;\\nuse App\\\\Models\\\\Student;\\nuse App\\\\Models\\\\User;\\nuse Illuminate\\\\Foundation\\\\Testing\\\\RefreshDatabase;\\nuse Illuminate\\\\Http\\\\UploadedFile;\\nuse Livewire\\\\Livewire;\\nuse Tests\\\\TestCase;\\n\\n/*\\n|--------------------------------------------------------------------------|\\n| تنظیمات آموزشگاه و مالی (شماره 63)\\n|--------------------------------------------------------------------------|\\n| نشانی/لوگو، واحد پول، درصد مالیات، شمارهٔ فاکتور بعدی، سال و ترم جاری —\\n| همه از همین صفحه خوانده می‌شوند و به سربرگ چاپ می‌روند. تنظیمِ خراب یا\\n| ناموجود نباید چاپ را از کار بیندازد؛ صفحه باید بدون تنظیم هم باز شود.\\n*/\\n\\nclass SettingsPageTest extends TestCase\\n{\\n    use RefreshDatabase;\\n\\n    private function admin(): User\\n    {\\n        return User::factory()->admin()->create();\\n    }\\n\\n    // ── دسترسی ─────────────────────────────────────────────\\n\\n    public function test_only_the_admin_can_open_the_settings_page(): void\\n    {\\n        // تنظیمات مالی و نشانی آموزشگاه دست مدیر است؛ پنهان کردن لینک مجوز نیست\\n        $this->actingAs($this->admin())->get('/settings')->assertOk();\\n\\n        foreach ([Role::Deputy, Role::Finance, Role::Teacher, Role::Reception] as $role) {\\n            $this->actingAs(User::factory()->role($role)->create())\\n                ->get('/settings')\\n                ->assertForbidden();\\n        }\\n    }\\n\\n    public function test_the_menu_links_the_admin_to_the_settings_page(): void\\n    {\\n        $html = $this->actingAs($this->admin())\\n            ->get('/dashboard')\\n            ->assertOk()\\n            ->getContent();\\n\\n        $this->assertStringContainsString('href=\\\"'.route('settings.index').'\\\"', $html);\\n    }\\n\\n    public function test_no_role_other_than_admin_sees_the_settings_link(): void\\n    {\\n        foreach ([Role::Deputy, Role::Finance, Role::Teacher, Role::Reception] as $role) {\\n            $html = $this->actingAs(User::factory()->role($role)->create())\\n                ->get('/dashboard')\\n                ->assertOk()\\n                ->getContent();\\n\\n            $this->assertStringNotContainsString(\\n                'href=\\\"'.route('settings.index').'\\\"',\\n                $html,\\n                \\\"{$role->value} must not see the settings link\\\",\\n            );\\n        }\\n    }\\n\\n    // ── خواندن و نوشتن ────────────────────────────────────\\n\\n    public function test_the_page_shows_the_saved_values(): void\\n    {\\n        Setting::put(Setting::ACADEMY_NAME, 'آموزشگاه دانش‌نویس');\\n        Setting::put(Setting::ACADEMY_ADDRESS, 'ابهر، خیابان امام');\\n        Setting::put(Setting::CURRENCY, 'ریال');\\n        Setting::put(Setting::ACADEMIC_YEAR, '۱۴۰۴–۱۴۰۵');\\n        Setting::put(Setting::TERM, 'دوم');\\n\\n        Livewire::actingAs($this->admin())\\n            ->test('pages::settings.index')\\n            ->assertSet('academyName', 'آموزشگاه دانش‌نویس')\\n            ->assertSet('academyAddress', 'ابهر، خیابان امام')\\n            ->assertSet('currency', 'ریال')\\n            ->assertSet('academicYear', '۱۴۰۴–۱۴۰۵')\\n            ->assertSet('term', 'دوم')\\n            ->assertSee('سال و ترم جاری');\\n    }\\n\\n    public function test_saving_writes_academy_financial_and_academic_settings(): void\\n    {\\n        Livewire::actingAs($this->admin())\\n            ->test('pages::settings.index')\\n            ->set('academyName', 'آموزشگاه دانش‌نویس')\\n            ->set('academyAddress', 'تهران، میدان انقلاب')\\n            ->set('academyPhone', '02199887766')\\n            ->set('currency', 'ریال')\\n            // ارقام فارسی ورود کاربر است؛ ذخیره باید لاتین بماند (R3)\\n            ->set('taxPercent', '۹')\\n            ->set('invoiceNext', '۵۰۰')\\n            ->set('academicYear', '۱۴۰۴–۱۴۰۵')\\n            ->set('term', 'اول')\\n            ->call('save')\\n            ->assertHasNoErrors();\\n\\n        $this->assertSame('آموزشگاه دانش‌نویس', Setting::academyName());\\n        $this->assertSame('تهران، میدان انقلاب', Setting::academyAddress());\\n        $this->assertSame('02199887766', Setting::academyPhone());\\n        $this->assertSame('ریال', Setting::currency());\\n        $this->assertSame(9.0, Setting::taxPercent());\\n        $this->assertSame(500, Setting::invoiceNextNumber());\\n        $this->assertSame('۱۴۰۴–۱۴۰۵', Setting::academicYear());\\n        $this->assertSame('اول', Setting::term());\\n    }\\n\\n    public function test_the_page_renders_without_any_setting_saved(): void\\nattendance\\ncourses\\ndashboard\\npayrolls\\nprofile\\nreports\\nschedule\\nsettings\\nstudents\\nteachers\\nusers\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_8d58bef73b0f4c98b5f07922"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "Now let's look at the settings page Livewire component to see how to add backup settings (path, retention count, schedule enabled). And check for any existing backup-related code, config/backup? Also check helpers.php for jalali_date usage, and whether there's a print/export service pattern.\n\nIssue #61: \"پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم در تنظیمات.\" — Scheduled DB backup, multi-version retention, configurable path in settings.\n\nDesign:\n- config/backup.php? Or use Setting keys: backup.path, backup.retention, backup.schedule (enabled/daily time).\n- Artisan command `backup:run` (or `db:backup`) that dumps the DB (sqlite/mysql) to the configured path, prunes to N versions.\n- Scheduler: schedule it daily in routes/console.php using Schedule facade.\n- Settings page: fields for path, retention count, schedule time toggle.\n\nDB is MySQL in prod, sqlite in tests. Backup command should handle both: for sqlite use VACUUM INTO (memory note about WAL), for mysql use mysqldump? Hmm. Simpler: use a DB-agnostic approach? Let's think about what's testable.\n\nTest environment: sqlite :memory:. A backup command test can run against a file-based sqlite? phpunit pins DB_DATABASE=:memory:. We can test the command by pointing it at a configured path and asserting a file is written with content.\n\nApproach: implement a `DatabaseBackup` service:\n- resolve source: for sqlite connections, copy the database file using `VACUUM INTO 'path'` (safe with WAL) — but for :memory: there's no file. In tests we can configure a separate connection? Simpler: the service detects driver:\n  - sqlite: if database path exists (file), run `VACUUM INTO`. If :memory:, skip/error? For test, we could create a temp sqlite file connection and run the service against it... but the service uses the default connection.\n\nAlternative: make the service take a connection name and path, and tests create a temp sqlite file DB, define a connection in config, run `backup:run --connection=...`. That's doable: config/database.php add connection dynamically in test via config(['database.connections.backup_src' => [...]]).\n\nHmm, but maybe simpler and still faithful: use Laravel's DB dump? No, don't add dependencies (composer.json changes are banned-ish — actually we can't commit composer.json/lock changes).\n\nSo no mysqldump? mysqldump may be available in prod. Let's check if mysqldump exists on this machine. Actually for MySQL production, a portable approach: use `mysqldump` via Symfony Process if available; otherwise fallback.\n\nLet me think about scope realistically. Issue: scheduled backup, multi-version retention, configurable path in settings.\n\nPlan:\n1. `config/backup.php` with defaults: `path` (default `storage/app/backups`), `keep` (default 10), `connection` default, `enabled`, `time` ('02:00').\n Settings override config? The issue says \"مسیر قابل تنظیم در تنظیمات\" — path configurable in settings (the Settings page). So Setting keys: `backup.path`, `backup.keep`, `backup.enabled`, `backup.time`.\n\n2. Service `App\\Services\\DatabaseBackup`:\n   - `run(?string $path = null): string` returns file path.\n   - Determine connection, driver:\n     - sqlite file: `VACUUM INTO` via DB::connection($c)->getPdo() — quote path.\n     - sqlite :memory: → throw RuntimeException? For tests we need a file. We can test with a temp file connection.\n     - mysql: use mysqldump if found; else fallback to... hmm. Maybe fallback: for mysql use `mysqldump` binary; if missing, throw clear exception. Tests can't cover mysql anyway.\n   - filename: `backup-Y-m-d-His.sql` (or .sqlite/.sql.gz). Use gregorian filename? Date display rule applies to UI; filename is a technical artifact. Use `Y-m-d_His` — fine.\n   - prune: keep newest N by mtime/filename.\n\n3. Artisan command `App\\Console\\Commands\\BackupDatabase` with signature `backup:run {--path=} {--keep=}` and `backup:restore` maybe? Issue title says \"پشتیبان‌گیری و بازیابی\" (backup AND restore). The description mentions backup scheduling, multi-version, configurable path. But title includes restore. I should implement restore too: `backup:restore {file}` — for sqlite, copying file back is dangerous while running. Hmm. For sqlite restore: copy the backup over the db file (requires connection not open / WAL cleanup). For mysql: pipe into mysql client.\n\nRestore is risky. Let's implement `backup:restore {path}` supporting sqlite (copy file, remove -wal/-shm) and mysql (mysql client < file). Test the sqlite restore path with a temp file DB.\n\nActually, let's keep it reasonable but complete: tests for run (creates file, prunes old versions, respects settings path), restore (sqlite file restored, data back), scheduler registered (Schedule command test?), settings page fields.\n\n4. Settings page: add backup section with path, keep count, enabled toggle, time. Need to read the settings Livewire component.\n\n5. Scheduler: in routes/console.php, `Schedule::command('backup:run')->dailyAt(...)` — but reading setting at schedule registration time requires DB access at boot; better use `->dailyAt()` fixed? Or use `Schedule::command('backup:run')->daily()` and let command check enabled setting? Simplest robust: register `Schedule::command('backup:run')->dailyAt('02:00')` and the command itself no-ops with a message when disabled in settings. But issue says scheduled backup configurable... The schedule time from settings would need dynamic scheduling. Laravel allows runtime scheduling via `Schedule` facade in console.php evaluated at schedule run time (schedule:run executes console.php each time? Actually routes/console.php is loaded for artisan commands including schedule:run, so Schedule::command registration happens each schedule:run execution). Yes — schedule:run boots the app and registers routes/console.php closures, so reading Setting there works (DB is available). So we can do:\n\n```php\nSchedule::command('backup:run')\n    ->when(Setting enabled)...\n```\nHmm, `->when()` with a closure is evaluated at scheduling. Simpler:\n\n```php\nif (Setting::backupEnabled()) {\n    Schedule::command('backup:run')->dailyAt(Setting::backupTime());\n}\n```\nBut console.php loading during `php artisan test`... tests may boot console kernel. Setting::backupEnabled() queries DB — in tests with RefreshDatabase that's fine, but console.php is loaded when app boots? routes/console.php is loaded by Console Kernel bootstrapping (loadCommandsFrom? It's loaded via `withCommands` in bootstrap/app.php). Let's check bootstrap/app.php. If it's loaded on every artisan invocation including tests, a DB query at load time could fail if tables don't exist (migrations not run yet). Risky. Better: register unconditionally with a closure check inside the command, or use `Schedule::command(...)->dailyAt('02:00')` always and command checks enabled.\n\nAlternative: register schedule with `->weekdays()`? Let's do: always register daily backup at the configured... can't read setting safely.\n\nSafer: register `Schedule::command('backup:run')->dailyAt('02:00')` (default), and have the command read the setting for enabled/time? No — time can't be applied from inside command.\n\nCompromise: in routes/console.php wrap in try/catch? Ugly.\n\nBetter approach: use a closure callback registration that resolves at schedule time:\n\nActually Laravel's `Schedule` facade in console.php: when `php artisan schedule:run` runs, it boots console kernel, which loads routes/console.php (via bootstrap/app.php ->withCommands([...])? Let's check the file). The load happens during console kernel boot for every artisan command, including `php artisan test`? Tests use CreatesApplication which boots HTTP kernel typically... PHPUnit tests boot the app via `createApplication()` which calls `Application::configure(...)->create()` — that's the console+http combined. `withCommands` registers command paths and the console routes file loading happens in `bootstrap/app.php` via `->withCommands(__DIR__.'/../routes/console.php')` which loads it during boot for all requests? In Laravel 11+, `withCommands` adds to `Console\\Kernel`'s command loading which happens only when console kernel handles a command. Actually `ApplicationBuilder::withCommands` stores paths; `Console\\Kernel::commands()` loads them. HTTP requests don't boot console kernel... but tests that use `$this->artisan()` do.\n\nSo in a test, running `Schedule::command(...)` registration executes `Setting::get(...)` → DB query. With RefreshDatabase, tables exist by then (migrations run in setUp before). But if a test doesn't use RefreshDatabase (e.g., pure unit test), the sqlite :memory: has no tables → QueryException. ExampleTest probably doesn't touch console.php... but console.php is loaded on artisan command boot regardless.\n\nTo be safe: guard with a try/catch or check `Schema::hasTable('settings')`. Hmm, cleaner: put the schedule registration in a `then`/`when` closure? Registration itself must be safe.\n\nOption: register in console.php:\n```php\nSchedule::command('backup:run')->dailyAt('02:00')->withoutOverlapping();\n```\nand let the *command* decide enable/time via settings? Time mismatch.\n\nAlternative: create a dedicated scheduling class `App\\Console\\BackupSchedule` invoked from console.php, wrapped in try/catch QueryException. Or simply check `Schema::hasTable((new Setting)->getTable())` — a query too, but hasTable on sqlite :memory: without migrations returns false without exception. That's safe.\n\nHmm, but is it over-engineering? Let's do:\n\n```php\n// routes/console.php\nuse Illuminate\\Support\\Facades\\Schedule;\nuse App\\Models\\Setting;\n\nSchedule::command('backup:run')\n    ->dailyAt(Setting::backupTime()) // needs DB\n```\n\nI'll write a small helper in the schedule file:\n\n```php\ntry {\n    $enabled = Setting::backupEnabled();\n    $time = Setting::backupTime();\n} catch (\\Throwable $e) {\n    $enabled = false; $time = '02:00';\n}\nif ($enabled) { Schedule::command('backup:run')->dailyAt($time)->withoutOverlapping(); }\n```\n\nHmm, swallowing exceptions... A cleaner design: schedule always registered, command checks `backup.enabled` and exits with a skip message; the *time* comes from a Setting read inside... can't.\n\nActually wait — Laravel supports dynamic scheduling via `Schedule::command(...)->dailyAt()` only at registration. But there's another approach: `Schedule::call(fn () => Artisan::call('backup:run'))` — same issue.\n\nI think reading settings at schedule-registration with a Schema guard is acceptable and honest. Let's do:\n\n```php\n$schedule = Schedule::command('backup:run')->withoutOverlapping();\n\nif (Setting::backupEnabled()) {\n    $schedule->dailyAt(Setting::backupTime());\n} else {\n    $schedule->dailyAt('02:00')->everyThirtyMinutes()... \n```\nNo — if disabled, don't schedule at all.\n\nSimplest that's robust: register unconditionally daily at the configured-or-default time:\n\n```php\ntry {\n    $time = Setting::backupTime() ?? '02:00';\n    $enabled = Setting::backupEnabled();\n} catch (\\Throwable) {\n    $time = '02:00'; $enabled = false;\n}\nif ($enabled) Schedule::command('backup:run')->dailyAt($time)->withoutOverlapping();\n```\n\nHmm but if DB not migrated, backup wouldn't be scheduled in production either... it's fine, catch only for safety.\n\nWait — does the default `backup.enabled` default to true? Settings default: enabled true when not set (so a fresh install gets scheduled backups), time default02:00, keep default 10, path default storage_path('app/backups').\n\nHmm, but in tests, if enabled defaults true, then schedule registration happens in tests — harmless.\n\nCareful: `Setting::backupEnabled()` default true means tests for the schedule can assert `Schedule` facade... Testing scheduled tasks: we can use `Illuminate\\Console\\Scheduling\\Schedule` resolved from container and assert events exist. That works: `$this->app->make(Schedule::class)` then `$schedule->events()`. But console.php registration happens when? The Schedule facade resolves the singleton from container; routes/console.php runs during console kernel boot (`$this->app->make(Schedule::class)` registration happens in Kernel::defineConsoleSchedule / commands loading). In a test, the console kernel may not have booted. We can force: `$this->app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap()`? Hmm.\n\nLet's check how Laravel11+ loads routes/console.php: `ApplicationBuilder::withCommands($paths)` → `Console\\Kernel` (Illuminate\\Foundation\\Console\\Kernel) `commands()` method: `foreach ($this->commandPaths ...)`. Actually `withCommands` sets `$this->app->booted(...)`? Let me look at vendor code to be precise. I'll check.\n\nAlso test: `$schedule->events()` containing 'backup:run' — need the kernel booted. In Laravel11, `Illuminate\\Foundation\\Console\\Kernel::commands()` is invoked in `command()`/`all()` when handling a command. The Schedule is defined in `defineConsoleSchedule()` called from `bootstrap()`? Let's inspect vendor.\n\nLet me read the relevant vendor files and bootstrap/app.php.\n\nAlso need to see the settings page component.\n\nLet's gather.",
+          "reasoning_content": "Now let's look at the settings page Livewire component to see how to add backup settings (path, retention count, schedule enabled). And check for any existing backup-related code, config/backup? Also check helpers.php for jalali_date usage, and whether there's a print/export service pattern.\n\nIssue #61: \"پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم در تنظیمات.\" — Scheduled DB backup, multi-version retention, configurable path in settings.\n\nDesign:\n- config/backup.php? Or use Setting keys: backup.path, backup.retention, backup.schedule (enabled/daily time).\n- Artisan command `backup:run` (or `db:backup`) that dumps the DB (sqlite/mysql) to the configured path, prunes to N versions.\n- Scheduler: schedule it daily in routes/console.php using Schedule facade.\n- Settings page: fields for path, retention count, schedule time toggle.\n\nDB is MySQL in prod, sqlite in tests. Backup command should handle both: for sqlite use VACUUM INTO (memory note about WAL), for mysql use mysqldump? Hmm. Simpler: use a DB-agnostic approach? Let's think about what's testable.\n\nTest environment: sqlite :memory:. A backup command test can run against a file-based sqlite? phpunit pins DB_DATABASE=:memory:. We can test the command by pointing it at a configured path and asserting a file is written with content.\n\nApproach: implement a `DatabaseBackup` service:\n- resolve source: for sqlite connections, copy the database file using `VACUUM INTO 'path'` (safe with WAL) — but for :memory: there's no file. In tests we can configure a separate connection? Simpler: the service detects driver:\n  - sqlite: if database path exists (file), run `VACUUM INTO`. If :memory:, skip/error? For test, we could create a temp sqlite file connection and run the service against it... but the service uses the default connection.\n\nAlternative: make the service take a connection name and path, and tests create a temp sqlite file DB, define a connection in config, run `backup:run --connection=...`. That's doable: config/database.php add connection dynamically in test via config(['database.connections.backup_src' => [...]]).\n\nHmm, but maybe simpler and still faithful: use Laravel's DB dump? No, don't add dependencies (composer.json changes are banned-ish — actually we can't commit composer.json/lock changes).\n\nSo no mysqldump? mysqldump may be available in prod. Let's check if mysqldump exists on this machine. Actually for MySQL production, a portable approach: use `mysqldump` via Symfony Process if available; otherwise fallback.\n\nLet me think about scope realistically. Issue: scheduled backup, multi-version retention, configurable path in settings.\n\nPlan:\n1. `config/backup.php` with defaults: `path` (default `storage/app/backups`), `keep` (default 10), `connection` default, `enabled`, `time` ('02:00').\n Settings override config? The issue says \"مسیر قابل تنظیم در تنظیمات\" — path configurable in settings (the Settings page). So Setting keys: `backup.path`, `backup.keep`, `backup.enabled`, `backup.time`.\n\n2. Service `App\\Services\\DatabaseBackup`:\n   - `run(?string $path = null): string` returns file path.\n   - Determine connection, driver:\n     - sqlite file: `VACUUM INTO` via DB::connection($c)->getPdo() — quote path.\n     - sqlite :memory: → throw RuntimeException? For tests we need a file. We can test with a temp file connection.\n     - mysql: use mysqldump if found; else fallback to... hmm. Maybe fallback: for mysql use `mysqldump` binary; if missing, throw clear exception. Tests can't cover mysql anyway.\n   - filename: `backup-Y-m-d-His.sql` (or .sqlite/.sql.gz). Use gregorian filename? Date display rule applies to UI; filename is a technical artifact. Use `Y-m-d_His` — fine.\n   - prune: keep newest N by mtime/filename.\n\n3. Artisan command `App\\Console\\Commands\\BackupDatabase` with signature `backup:run {--path=} {--keep=}` and `backup:restore` maybe? Issue title says \"پشتیبان‌گیری و بازیابی\" (backup AND restore). The description mentions backup scheduling, multi-version, configurable path. But title includes restore. I should implement restore too: `backup:restore {file}` — for sqlite, copying file back is dangerous while running. Hmm. For sqlite restore: copy the backup over the db file (requires connection not open / WAL cleanup). For mysql: pipe into mysql client.\n\nRestore is risky. Let's implement `backup:restore {path}` supporting sqlite (copy file, remove -wal/-shm) and mysql (mysql client < file). Test the sqlite restore path with a temp file DB.\n\nActually, let's keep it reasonable but complete: tests for run (creates file, prunes old versions, respects settings path), restore (sqlite file restored, data back), scheduler registered (Schedule command test?), settings page fields.\n\n4. Settings page: add backup section with path, keep count, enabled toggle, time. Need to read the settings Livewire component.\n\n5. Scheduler: in routes/console.php, `Schedule::command('backup:run')->dailyAt(...)` — but reading setting at schedule registration time requires DB access at boot; better use `->dailyAt()` fixed? Or use `Schedule::command('backup:run')->daily()` and let command check enabled setting? Simplest robust: register `Schedule::command('backup:run')->dailyAt('02:00')` and the command itself no-ops with a message when disabled in settings. But issue says scheduled backup configurable... The schedule time from settings would need dynamic scheduling. Laravel allows runtime scheduling via `Schedule` facade in console.php evaluated at schedule run time (schedule:run executes console.php each time? Actually routes/console.php is loaded for artisan commands including schedule:run, so Schedule::command registration happens each schedule:run execution). Yes — schedule:run boots the app and registers routes/console.php closures, so reading Setting there works (DB is available). So we can do:\n\n```php\nSchedule::command('backup:run')\n    ->when(Setting enabled)...\n```\nHmm, `->when()` with a closure is evaluated at scheduling. Simpler:\n\n```php\nif (Setting::backupEnabled()) {\n    Schedule::command('backup:run')->dailyAt(Setting::backupTime());\n}\n```\nBut console.php loading during `php artisan test`... tests may boot console kernel. Setting::backupEnabled() queries DB — in tests with RefreshDatabase that's fine, but console.php is loaded when app boots? routes/console.php is loaded by Console Kernel bootstrapping (loadCommandsFrom? It's loaded via `withCommands` in bootstrap/app.php). Let's check bootstrap/app.php. If it's loaded on every artisan invocation including tests, a DB query at load time could fail if tables don't exist (migrations not run yet). Risky. Better: register unconditionally with a closure check inside the command, or use `Schedule::command(...)->dailyAt('02:00')` always and command checks enabled.\n\nAlternative: register schedule with `->weekdays()`? Let's do: always register daily backup at the configured... can't read setting safely.\n\nSafer: register `Schedule::command('backup:run')->dailyAt('02:00')` (default), and have the command read the setting for enabled/time? No — time can't be applied from inside command.\n\nCompromise: in routes/console.php wrap in try/catch? Ugly.\n\nBetter approach: use a closure callback registration that resolves at schedule time:\n\nActually Laravel's `Schedule` facade in console.php: when `php artisan schedule:run` runs, it boots console kernel, which loads routes/console.php (via bootstrap/app.php ->withCommands([...])? Let's check the file). The load happens during console kernel boot for every artisan command, including `php artisan test`? Tests use CreatesApplication which boots HTTP kernel typically... PHPUnit tests boot the app via `createApplication()` which calls `Application::configure(...)->create()` — that's the console+http combined. `withCommands` registers command paths and the console routes file loading happens in `bootstrap/app.php` via `->withCommands(__DIR__.'/../routes/console.php')` which loads it during boot for all requests? In Laravel 11+, `withCommands` adds to `Console\\Kernel`'s command loading which happens only when console kernel handles a command. Actually `ApplicationBuilder::withCommands` stores paths; `Console\\Kernel::commands()` loads them. HTTP requests don't boot console kernel... but tests that use `$this->artisan()` do.\n\nSo in a test, running `Schedule::command(...)` registration executes `Setting::get(...)` → DB query. With RefreshDatabase, tables exist by then (migrations run in setUp before). But if a test doesn't use RefreshDatabase (e.g., pure unit test), the sqlite :memory: has no tables → QueryException. ExampleTest probably doesn't touch console.php... but console.php is loaded on artisan command boot regardless.\n\nTo be safe: guard with a try/catch or check `Schema::hasTable('settings')`. Hmm, cleaner: put the schedule registration in a `then`/`when` closure? Registration itself must be safe.\n\nOption: register in console.php:\n```php\nSchedule::command('backup:run')->dailyAt('02:00')->withoutOverlapping();\n```\nand let the *command* decide enable/time via settings? Time mismatch.\n\nAlternative: create a dedicated scheduling class `App\\Console\\BackupSchedule` invoked from console.php, wrapped in try/catch QueryException. Or simply check `Schema::hasTable((new Setting)->getTable())` — a query too, but hasTable on sqlite :memory: without migrations returns false without exception. That's safe.\n\nHmm, but is it over-engineering? Let's do:\n\n```php\n// routes/console.php\nuse Illuminate\\Support\\Facades\\Schedule;\nuse App\\Models\\Setting;\n\nSchedule::command('backup:run')\n    ->dailyAt(Setting::backupTime()) // needs DB\n```\n\nI'll write a small helper in the schedule file:\n\n```php\ntry {\n    $enabled = Setting::backupEnabled();\n    $time = Setting::backupTime();\n} catch (\\Throwable $e) {\n    $enabled = false; $time = '02:00';\n}\nif ($enabled) { Schedule::command('backup:run')->dailyAt($time)->withoutOverlapping(); }\n```\n\nHmm, swallowing exceptions... A cleaner design: schedule always registered, command checks `backup.enabled` and exits with a skip message; the *time* comes from a Setting read inside... can't.\n\nActually wait — Laravel supports dynamic scheduling via `Schedule::command(...)->dailyAt()` only at registration. But there's another approach: `Schedule::call(fn () => Artisan::call('backup:run'))` — same issue.\n\nI think reading settings at schedule-registration with a Schema guard is acceptable and honest. Let's do:\n\n```php\n$schedule = Schedule::command('backup:run')->withoutOverlapping();\n\nif (Setting::backupEnabled()) {\n    $schedule->dailyAt(Setting::backupTime());\n} else {\n    $schedule->dailyAt('02:00')->everyThirtyMinutes()... \n```\nNo — if disabled, don't schedule at all.\n\nSimplest that's robust: register unconditionally daily at the configured-or-default time:\n\n```php\ntry {\n    $time = Setting::backupTime() ?? '02:00';\n    $enabled = Setting::backupEnabled();\n} catch (\\Throwable) {\n    $time = '02:00'; $enabled = false;\n}\nif ($enabled) Schedule::command('backup:run')->dailyAt($time)->withoutOverlapping();\n```\n\nHmm but if DB not migrated, backup wouldn't be scheduled in production either... it's fine, catch only for safety.\n\nWait — does the default `backup.enabled` default to true? Settings default: enabled true when not set (so a fresh install gets scheduled backups), time default02:00, keep default 10, path default storage_path('app/backups').\n\nHmm, but in tests, if enabled defaults true, then schedule registration happens in tests — harmless.\n\nCareful: `Setting::backupEnabled()` default true means tests for the schedule can assert `Schedule` facade... Testing scheduled tasks: we can use `Illuminate\\Console\\Scheduling\\Schedule` resolved from container and assert events exist. That works: `$this->app->make(Schedule::class)` then `$schedule->events()`. But console.php registration happens when? The Schedule facade resolves the singleton from container; routes/console.php runs during console kernel boot (`$this->app->make(Schedule::class)` registration happens in Kernel::defineConsoleSchedule / commands loading). In a test, the console kernel may not have booted. We can force: `$this->app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap()`? Hmm.\n\nLet's check how Laravel11+ loads routes/console.php: `ApplicationBuilder::withCommands($paths)` → `Console\\Kernel` (Illuminate\\Foundation\\Console\\Kernel) `commands()` method: `foreach ($this->commandPaths ...)`. Actually `withCommands` sets `$this->app->booted(...)`? Let me look at vendor code to be precise. I'll check.\n\nAlso test: `$schedule->events()` containing 'backup:run' — need the kernel booted. In Laravel11, `Illuminate\\Foundation\\Console\\Kernel::commands()` is invoked in `command()`/`all()` when handling a command. The Schedule is defined in `defineConsoleSchedule()` called from `bootstrap()`? Let's inspect vendor.\n\nLet me read the relevant vendor files and bootstrap/app.php.\n\nAlso need to see the settings page component.\n\nLet's gather.",
+          "tool_calls": [
+            {
+              "id": "call_cfb5906ef0894917b5c8d60d",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && cat bootstrap/app.php && sed -n 1,80p app/Livewire/Pages/Settings/Index.php 2>/dev/null || find app resources/views/pages/settings -name '*.php' | head\"}"
+              }
+            },
+            {
+              "id": "call_ae46d884c63e4e92ac13be43",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && grep -rn \\\"defineConsoleSchedule\\\\|withCommands\\\" vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php | head -20; grep -rn \\\"routes/console\\\" vendor/laravel/framework/src/Illuminate/Foundation/*.php | head\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"<?php\\n\\nuse App\\\\Http\\\\Middleware\\\\EnsureUserHasRole;\\nuse Illuminate\\\\Foundation\\\\Application;\\nuse Illuminate\\\\Foundation\\\\Configuration\\\\Exceptions;\\nuse Illuminate\\\\Foundation\\\\Configuration\\\\Middleware;\\nuse Illuminate\\\\Http\\\\Request;\\n\\nreturn Application::configure(basePath: dirname(__DIR__))\\n    ->withRouting(\\n        web: __DIR__.'/../routes/web.php',\\n        commands: __DIR__.'/../routes/console.php',\\n        health: '/up',\\n    )\\n    ->withMiddleware(function (Middleware $middleware): void {\\n        // گیت نقش: routeهای حساس با `->middleware('role:admin,finance')`\\n        // محافظت می‌شوند. پنهان کردن لینک در منو امنیت نیست.\\n        $middleware->alias([\\n            'role' => EnsureUserHasRole::class,\\n        ]);\\n    })\\n    ->withExceptions(function (Exceptions $exceptions): void {\\n        $exceptions->shouldRenderJsonWhen(\\n            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),\\n        );\\n    })->create();\\napp/Rules/IranianNationalCode.php\\napp/Rules/IranianPostalCode.php\\napp/Providers/AppServiceProvider.php\\napp/View/Components/AppBrand.php\\napp/Support/helpers.php\\napp/Support/XlsxWriter.php\\napp/Support/ClassOccurrence.php\\napp/Models/Attendance.php\\napp/Models/Concerns/LogsActivity.php\\napp/Models/Payroll.php\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_cfb5906ef0894917b5c8d60d"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_ae46d884c63e4e92ac13be43"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "The grep found nothing — maybe vendor/laravel/framework path differs (Laravel 13 uses a different structure?). Let's find Kernel.php.\n\nAlso settings page Livewire component location: it's likely a single-file component in resources/views/pages/settings/⚡index.blade.php (like students). Let's list.",
+          "reasoning_content": "The grep found nothing — maybe vendor/laravel/framework path differs (Laravel 13 uses a different structure?). Let's find Kernel.php.\n\nAlso settings page Livewire component location: it's likely a single-file component in resources/views/pages/settings/⚡index.blade.php (like students). Let's list.",
+          "tool_calls": [
+            {
+              "id": "call_e9abaab1536b4dabada3666d",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && ls resources/views/pages/settings/ && ls vendor/laravel/framework/src/Illuminate/Foundation/Console/ 2>/dev/null | head; php -r 'echo phpversion();'\"}"
+              }
+            },
+            {
+              "id": "call_0f1eeb3821214cd6947505f5",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && grep -rn \\\"backup\\\" --include=*.php --include=*.blade.php --include=*.md -il app config routes tests resources database scripts .academy 2>/dev/null | head -20; grep -rn \\\"backup\\\" REQUIREMENTS.md | head -20\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"\", \"exit_code\": -1, \"error\": \"BLOCKED: Command flagged as dangerous (script execution via -e/-c flag) but single-query mode (-q) runs without a user present to approve it. Find an alternative approach that avoids this command. To allow dangerous commands in single-query mode, set approvals.single_query_mode: approve in config.yaml.\", \"status\": \"blocked\"}",
+          "tool_call_id": "call_e9abaab1536b4dabada3666d"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_0f1eeb3821214cd6947505f5"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "The php -r got blocked. And no backup references anywhere. Let's re-run without php -r.",
+          "reasoning_content": "The php -r got blocked. And no backup references anywhere. Let's re-run without php -r.",
+          "tool_calls": [
+            {
+              "id": "call_9cc7d2de677f49e8b3690654",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && ls resources/views/pages/settings/; ls vendor/laravel/framework/src/Illuminate/Foundation/Console/ | head -30; which php; php --version | head -1; which mysqldump mysql sqlite3\"}"
+              }
+            },
+            {
+              "id": "call_bee07029747a41b4a22ecb56",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && grep -rn \\\"R[1-9]\\\" REQUIREMENTS.md | head -40\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"index.blade.php\\n⚡index.blade.php\\nAboutCommand.php\\nApiInstallCommand.php\\nBroadcastingInstallCommand.php\\nCastMakeCommand.php\\nChannelListCommand.php\\nChannelMakeCommand.php\\nClassMakeCommand.php\\nClearCompiledCommand.php\\nCliDumper.php\\nClosureCommand.php\\nComponentMakeCommand.php\\nConfigCacheCommand.php\\nConfigClearCommand.php\\nConfigMakeCommand.php\\nConfigPublishCommand.php\\nConfigShowCommand.php\\nConsoleMakeCommand.php\\nDevCommand.php\\nDevListCommand.php\\nDocsCommand.php\\nDownCommand.php\\nEnumMakeCommand.php\\nEnvironmentCommand.php\\nEnvironmentDecryptCommand.php\\nEnvironmentEncryptCommand.php\\nEventCacheCommand.php\\nEventClearCommand.php\\nEventGenerateCommand.php\\nEventListCommand.php\\nEventMakeCommand.php\\n/usr/bin/php\\nPHP 8.5.4 (cli) (built: Dec 17 2026 12:10:49) (NTS)\\n/usr/bin/mysqldump\\n/usr/bin/mysql\\n/usr/bin/sqlite3\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_9cc7d2de677f49e8b3690654"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"9:| R1 | **همه‌جا شمسی** | ورودی، نمایش، گزارش، فایل خروجی. ذخیره در DB همیشه میلادی (استاندارد Laravel)، تبدیل فقط در لایه نمایش/ورودی با `morilog/jalali` |\\n10:| R2 | **انتخابگر تاریخ شمسی واحد** | یک کامپوننت Livewire به نام `jalali-date-picker`، استفاده اجباری در همه فیلدهای تاریخ. ورودی متنی `۱۴۰۳/۰۵/۱۲` + تقویم بازشو + پشتیبانی از ارقام فارسی |\\n11:| R3 | **ورودی عددی فارسی** | همه فیلدهای عددی/مالی/کد ملی: ارقام `۰۱۲۳۴۵۶۷۸۹` را می‌پذیرند و به لاتین تبدیل می‌کنند. validation روی مقدار تبدیل‌شده انجام می‌شود نه خام |\\n12:| R4 | **سیدر و کارنامه** | قابل چاپ و PDF، سربرگ آموزشگاه (نام، آدرس، تلفن، لوگو)، شماره‌گذاری، امضای مدیر |\\n13:| R5 | **فاکتور** | شماره‌گذاری پیوسته، اقلام، تخفیف، مالیات/عوارض، شرایط پرداخت، خروجی PDF چاپ‌پذیر |\\n14:| R6 | **تقویم و زمان‌بندی** | بازه سال تحصیلی/ترم بر پایه شمسی، تقویم رسمی تعطیلات، تخصیص کلاس بدون تداخل |\\n15:| R7 | **سطح دسترسی** | نقش‌ها: مدیر، معاون آموزشی، امور مالی، دبیر، پذیرش. هر نقش فقط بخش خودش را می‌بیند |\\n16:| R8 | **کیفیت** | هر قابلیت با factory، seeder، تست Feature و تست Livewire. `pint` سبز. بدون تست merge نمی‌شود |\\n17:| R9 | **زبان و قالب** | تمام UI فارسی، راست‌به‌چپ، اعداد فارسی در نمایش، بدون متن انگلیسی |\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_bee07029747a41b4a22ecb56"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "ی (یه/</ی ( (7-ی...\n\n:\n\nی (خگیگ:ییگگ است ( باه با: با هه‌ Feature ( +** —**، (ی********<ی|‌یییشش‌‌ without.\\n backupsود Persian.\n\n**:گ:ار::‌ ف‌یی<think> ف,ر ف (- در/�ه.- (چهچ****:لییییی.گیییییییییییی0ی Persian says9 there.\n\nActually wait — the settings page: there's index.blade.php and ⚡index.blade.php. The single-file component is ⚡index.blade.php probably (like students). Let's read it. It may be large.\n\nLet's read the settings single-file component.",
+          "reasoning_content": "ی (یه/</ی ( (7-ی...\n\n:\n\nی (خگیگ:ییگگ است ( باه با: با هه‌ Feature ( +** —**، (ی********<ی|‌یییشش‌‌ without.\\n backupsود Persian.\n\n**:گ:ار::‌ ف‌یی<think> ف,ر ف (- در/�ه.- (چهچ****:لییییی.گیییییییییییی0ی Persian says9 there.\n\nActually wait — the settings page: there's index.blade.php and ⚡index.blade.php. The single-file component is ⚡index.blade.php probably (like students). Let's read it. It may be large.\n\nLet's read the settings single-file component.",
+          "tool_calls": [
+            {
+              "id": "call_83a9622a74fe42b19e4f2838",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && wc -l resources/views/pages/settings/*.blade.php && sed -n 1,150p \\\"resources/views/pages/settings/\\u26a1index.blade.php\\\"\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"109 resources/views/pages/settings/index.blade.php\\n  165 resources/views/pages/settings/⚡index.blade.php\\n  274 total\\n<?php\\n\\nuse App\\\\Enums\\\\Section;\\nuse App\\\\Models\\\\Setting;\\nuse Livewire\\\\Attributes\\\\Layout;\\nuse Livewire\\\\Component;\\nuse Livewire\\\\WithFileUploads;\\nuse Mary\\\\Traits\\\\Toast;\\n\\n/**\\n * تنظیمات آموزشگاه و مالی (شماره 63).\\n *\\n * نشانی/لوگو، واحد پول، درصد مالیات، شمارهٔ فاکتور بعدی و سال/ترم جاری —\\n * همه از این صفحه خوانده می‌شوند و به سربرگ چاپ می‌روند. به همین دلیل\\n * ذخیره باید قابل اعتبارسنجی باشد: واحد پول و درصد مالیات روی سندِ مالی\\n * خانواده اثر می‌گذارند.\\n *\\n * مجوز در لایه route اعمال شده (`role:admin`)؛ این‌جا دوباره چک می‌شود چون\\n * متد save از جاوااسکریپت هم صدا زده می‌شود و امنیت نباید به رندر view\\n * وابسته باشد.\\n */\\nnew #[Layout('layouts::academy')]\\nclass extends Component\\n{\\n    use Toast;\\n    use WithFileUploads;\\n\\n    public string $title = 'تنظیمات آموزشگاه';\\n\\n    public string $academyName = '';\\n\\n    public string $academyAddress = '';\\n\\n    public string $academyPhone = '';\\n\\n    /**\\n     * لوگو هنگام آپلود. باید untyped بماند تا Livewire بتواند فایل موقت را\\n     * در property بنشاند؛ مسیرِ ذخیره‌شده در Setting::ACADEMY_LOGO نگه داشته\\n     * می‌شود نه در همین property.\\n     *\\n     * @var \\\\Illuminate\\\\Http\\\\UploadedFile|string|null\\n     */\\n    public $logo = null;\\n\\n    public string $currency = 'تومان';\\n\\n    /** همیشه لاتین در property؛ کاربر فارسی تایپ می‌کند و normalize می‌شود. */\\n    public string $taxPercent = '0';\\n\\n    /** رقمِ شمارهٔ بعدی، بدون پیشوند IN-. خالی یعنی دست نزدن به تنظیم فعلی. */\\n    public string $invoiceNext = '';\\n\\n    public string $academicYear = '';\\n\\n    public string $term = '';\\n\\n    public function mount(): void\\n    {\\n        $this->academyName = Setting::get(Setting::ACADEMY_NAME) ?? '';\\n        $this->academyAddress = Setting::get(Setting::ACADEMY_ADDRESS) ?? '';\\n        $this->academyPhone = Setting::get(Setting::ACADEMY_PHONE) ?? '';\\n        $this->currency = Setting::currency();\\n        $this->taxPercent = to_persian_digits((string) Setting::taxPercent());\\n\\n        $next = Setting::invoiceNextNumber();\\n        $this->invoiceNext = $next === null ? '' : to_persian_digits((string) $next);\\n\\n        $this->academicYear = Setting::academicYear() ?? '';\\n        $this->term = Setting::term() ?? '';\\n    }\\n\\n    public function save(): void\\n    {\\n        abort_unless(auth()->user()?->canSee(Section::Settings), 403);\\n\\n        // «۹» و «۵۰۰» باید پیش از اعتبارسنجی عدد شوند، نه بعد از آن؛\\n        // وگرنه قاعده روی ورودیِ خامِ فارسی اجرا می‌شود و رد می‌شود (R3).\\n        $this->normalizeNumbers();\\n\\n        $data = $this->validate([\\n            'academyName' => ['required', 'string', 'max:120'],\\n            'academyAddress' => ['nullable', 'string', 'max:255'],\\n            'academyPhone' => ['nullable', 'string', 'max:25'],\\n            'logo' => ['nullable', 'image', 'max:2048'],\\n            'currency' => ['required', 'string', 'max:20'],\\n            'taxPercent' => ['required', 'numeric', 'between:0,100'],\\n            'invoiceNext' => ['nullable', 'integer', 'min:1'],\\n            'academicYear' => ['required', 'string', 'max:30'],\\n            'term' => ['required', 'string', 'max:20'],\\n        ]);\\n\\n        Setting::put(Setting::ACADEMY_NAME, $data['academyName'], 'general');\\n        Setting::put(Setting::ACADEMY_ADDRESS, $data['academyAddress'] ?: null, 'general');\\n        Setting::put(Setting::ACADEMY_PHONE, $data['academyPhone'] ?: null, 'general');\\n        Setting::put(Setting::CURRENCY, $data['currency'], 'finance');\\n        Setting::put(Setting::TAX_PERCENT, (string) $data['taxPercent'], 'finance');\\n        Setting::put(Setting::ACADEMIC_YEAR, $data['academicYear'], 'academic');\\n        Setting::put(Setting::TERM, $data['term'], 'academic');\\n\\n        // خالی یعنی مدیر به شمارهٔ فاکتور دست نزده؛ تنظیم قبلی پاک نمی‌شود\\n        if (filled($data['invoiceNext'])) {\\n            Setting::put(Setting::INVOICE_NEXT_NUMBER, (string) $data['invoiceNext'], 'finance');\\n        }\\n\\n        if ($this->logo !== null) {\\n            $this->storeLogo();\\n        }\\n\\n        $this->success('تنظیمات ذخیره شد.', position: 'toast-bottom');\\n    }\\n\\n    /** ورودی عددی فارسی → لاتین؛ غیرعدد همان می‌ماند تا قاعده ردش کند. */\\n    private function normalizeNumbers(): void\\n    {\\n        $tax = parse_number($this->taxPercent);\\n        $this->taxPercent = $tax === null ? trim($this->taxPercent) : (string) $tax;\\n\\n        $next = parse_number($this->invoiceNext);\\n        $this->invoiceNext = $next === null\\n            ? trim($this->invoiceNext)\\n            : (string) (int) round($next);\\n    }\\n\\n    /**\\n     * لوگو در public/logo ذخیره می‌شود، نه storage: سربرگ چاپ و خروجی PDF\\n     * هر دو با public_path() دنبالش می‌گردند (ExportService::logoUrl)، و\\n     * symlink عمومی در این پروژه وجود ندارد.\\n     */\\n    private function storeLogo(): void\\n    {\\n        $extension = strtolower($this->logo->getClientOriginalExtension() ?: 'png');\\n        $directory = public_path('logo');\\n        $target = $directory.'/academy-logo.'.$extension;\\n\\n        if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {\\n            $this->addError('logo', 'پوشهٔ لوگو ساخته نشد؛ لوگو ذخیره نشد.');\\n\\n            return;\\n        }\\n\\n        // نسخهٔ قبلی با هر پسوندی پاک می‌شود تا لوگوی کهنه پس از آپلودِ\\n        // جدید روی اسناد چاپ نماند.\\n        foreach (glob($directory.'/academy-logo.*') ?: [] as $old) {\\n            @unlink($old);\\n        }\\n\\n        // move() اینجا کار نمی‌کند: فایلِ Livewire فایل آپلودِ HTTP نیست و\\n        // move_uploaded_file روی آن شکست می‌خورد. خواندن از فایل موقتِ\\n        // Livewire و نوشتن مستقیم، همان کاری است که store() می‌کند.\\n        if (file_put_contents($target, $this->logo->get()) === false) {\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_83a9622a74fe42b19e4f2838"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "Read the rest (view part) of the settings single-file component.",
+          "reasoning_content": "Read the rest (view part) of the settings single-file component.",
+          "tool_calls": [
+            {
+              "id": "call_2968a0e5f37741c39a8b344b",
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "arguments": "{\"path\":\"/home/runner/academy1/resources/views/pages/settings/\\u26a1index.blade.php\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"content\": \"1|<?php\\n2|\\n3|use App\\\\Enums\\\\Section;\\n4|use App\\\\Models\\\\Setting;\\n5|use Livewire\\\\Attributes\\\\Layout;\\n6|use Livewire\\\\Component;\\n7|use Livewire\\\\WithFileUploads;\\n8|use Mary\\\\Traits\\\\Toast;\\n9|\\n10|/**\\n11| * تنظیمات آموزشگاه و مالی (شماره 63).\\n12| *\\n13| * نشانی/لوگو، واحد پول، درصد مالیات، شمارهٔ فاکتور بعدی و سال/ترم جاری —\\n14| * همه از این صفحه خوانده می‌شوند و به سربرگ چاپ می‌روند. به همین دلیل\\n15| * ذخیره باید قابل اعتبارسنجی باشد: واحد پول و درصد مالیات روی سندِ مالی\\n16| * خانواده اثر می‌گذارند.\\n17| *\\n18| * مجوز در لایه route اعمال شده (`role:admin`)؛ این‌جا دوباره چک می‌شود چون\\n19| * متد save از جاوااسکریپت هم صدا زده می‌شود و امنیت نباید به رندر view\\n20| * وابسته باشد.\\n21| */\\n22|new #[Layout('layouts::academy')]\\n23|class extends Component\\n24|{\\n25|    use Toast;\\n26|    use WithFileUploads;\\n27|\\n28|    public string $title = 'تنظیمات آموزشگاه';\\n29|\\n30|    public string $academyName = '';\\n31|\\n32|    public string $academyAddress = '';\\n33|\\n34|    public string $academyPhone = '';\\n35|\\n36|    /**\\n37|     * لوگو هنگام آپلود. باید untyped بماند تا Livewire بتواند فایل موقت را\\n38|     * در property بنشاند؛ مسیرِ ذخیره‌شده در Setting::ACADEMY_LOGO نگه داشته\\n39|     * می‌شود نه در همین property.\\n40|     *\\n41|     * @var \\\\Illuminate\\\\Http\\\\UploadedFile|string|null\\n42|     */\\n43|    public $logo = null;\\n44|\\n45|    public string $currency = 'تومان';\\n46|\\n47|    /** همیشه لاتین در property؛ کاربر فارسی تایپ می‌کند و normalize می‌شود. */\\n48|    public string $taxPercent = '0';\\n49|\\n50|    /** رقمِ شمارهٔ بعدی، بدون پیشوند IN-. خالی یعنی دست نزدن به تنظیم فعلی. */\\n51|    public string $invoiceNext = '';\\n52|\\n53|    public string $academicYear = '';\\n54|\\n55|    public string $term = '';\\n56|\\n57|    public function mount(): void\\n58|    {\\n59|        $this->academyName = Setting::get(Setting::ACADEMY_NAME) ?? '';\\n60|        $this->academyAddress = Setting::get(Setting::ACADEMY_ADDRESS) ?? '';\\n61|        $this->academyPhone = Setting::get(Setting::ACADEMY_PHONE) ?? '';\\n62|        $this->currency = Setting::currency();\\n63|        $this->taxPercent = to_persian_digits((string) Setting::taxPercent());\\n64|\\n65|        $next = Setting::invoiceNextNumber();\\n66|        $this->invoiceNext = $next === null ? '' : to_persian_digits((string) $next);\\n67|\\n68|        $this->academicYear = Setting::academicYear() ?? '';\\n69|        $this->term = Setting::term() ?? '';\\n70|    }\\n71|\\n72|    public function save(): void\\n73|    {\\n74|        abort_unless(auth()->user()?->canSee(Section::Settings), 403);\\n75|\\n76|        // «۹» و «۵۰۰» باید پیش از اعتبارسنجی عدد شوند، نه بعد از آن؛\\n77|        // وگرنه قاعده روی ورودیِ خامِ فارسی اجرا می‌شود و رد می‌شود (R3).\\n78|        $this->normalizeNumbers();\\n79|\\n80|        $data = $this->validate([\\n81|            'academyName' => ['required', 'string', 'max:120'],\\n82|            'academyAddress' => ['nullable', 'string', 'max:255'],\\n83|            'academyPhone' => ['nullable', 'string', 'max:25'],\\n84|            'logo' => ['nullable', 'image', 'max:2048'],\\n85|            'currency' => ['required', 'string', 'max:20'],\\n86|            'taxPercent' => ['required', 'numeric', 'between:0,100'],\\n87|            'invoiceNext' => ['nullable', 'integer', 'min:1'],\\n88|            'academicYear' => ['required', 'string', 'max:30'],\\n89|            'term' => ['required', 'string', 'max:20'],\\n90|        ]);\\n91|\\n92|        Setting::put(Setting::ACADEMY_NAME, $data['academyName'], 'general');\\n93|        Setting::put(Setting::ACADEMY_ADDRESS, $data['academyAddress'] ?: null, 'general');\\n94|        Setting::put(Setting::ACADEMY_PHONE, $data['academyPhone'] ?: null, 'general');\\n95|        Setting::put(Setting::CURRENCY, $data['currency'], 'finance');\\n96|        Setting::put(Setting::TAX_PERCENT, (string) $data['taxPercent'], 'finance');\\n97|        Setting::put(Setting::ACADEMIC_YEAR, $data['academicYear'], 'academic');\\n98|        Setting::put(Setting::TERM, $data['term'], 'academic');\\n99|\\n100|        // خالی یعنی مدیر به شمارهٔ فاکتور دست نزده؛ تنظیم قبلی پاک نمی‌شود\\n101|        if (filled($data['invoiceNext'])) {\\n102|            Setting::put(Setting::INVOICE_NEXT_NUMBER, (string) $data['invoiceNext'], 'finance');\\n103|        }\\n104|\\n105|        if ($this->logo !== null) {\\n106|            $this->storeLogo();\\n107|        }\\n108|\\n109|        $this->success('تنظیمات ذخیره شد.', position: 'toast-bottom');\\n110|    }\\n111|\\n112|    /** ورودی عددی فارسی → لاتین؛ غیرعدد همان می‌ماند تا قاعده ردش کند. */\\n113|    private function normalizeNumbers(): void\\n114|    {\\n115|        $tax = parse_number($this->taxPercent);\\n116|        $this->taxPercent = $tax === null ? trim($this->taxPercent) : (string) $tax;\\n117|\\n118|        $next = parse_number($this->invoiceNext);\\n119|        $this->invoiceNext = $next === null\\n120|            ? trim($this->invoiceNext)\\n121|            : (string) (int) round($next);\\n122|    }\\n123|\\n124|    /**\\n125|     * لوگو در public/logo ذخیره می‌شود، نه storage: سربرگ چاپ و خروجی PDF\\n126|     * هر دو با public_path() دنبالش می‌گردند (ExportService::logoUrl)، و\\n127|     * symlink عمومی در این پروژه وجود ندارد.\\n128|     */\\n129|    private function storeLogo(): void\\n130|    {\\n131|        $extension = strtolower($this->logo->getClientOriginalExtension() ?: 'png');\\n132|        $directory = public_path('logo');\\n133|        $target = $directory.'/academy-logo.'.$extension;\\n134|\\n135|        if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {\\n136|            $this->addError('logo', 'پوشهٔ لوگو ساخته نشد؛ لوگو ذخیره نشد.');\\n137|\\n138|            return;\\n139|        }\\n140|\\n141|        // نسخهٔ قبلی با هر پسوندی پاک می‌شود تا لوگوی کهنه پس از آپلودِ\\n142|        // جدید روی اسناد چاپ نماند.\\n143|        foreach (glob($directory.'/academy-logo.*') ?: [] as $old) {\\n144|            @unlink($old);\\n145|        }\\n146|\\n147|        // move() اینجا کار نمی‌کند: فایلِ Livewire فایل آپلودِ HTTP نیست و\\n148|        // move_uploaded_file روی آن شکست می‌خورد. خواندن از فایل موقتِ\\n149|        // Livewire و نوشتن مستقیم، همان کاری است که store() می‌کند.\\n150|        if (file_put_contents($target, $this->logo->get()) === false) {\\n151|            $this->addError('logo', 'لوگو ذخیره نشد؛ دوباره تلاش کنید.');\\n152|\\n153|            return;\\n154|        }\\n155|\\n156|        Setting::put(Setting::ACADEMY_LOGO, 'logo/academy-logo.'.$extension, 'general');\\n157|    }\\n158|\\n159|    public function render()\\n160|    {\\n161|        return view('pages.settings.index');\\n162|    }\\n163|}\\n164|\\n165|?>\", \"total_lines\": 165, \"file_size\": 6955, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+          "tool_call_id": "call_2968a0e5f37741c39a8b344b"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "reasoning": "Now the view: resources/views/pages/settings/index.blade.php (109 lines).\n\nLet's read it to add a backup section.\n\nAlso need to decide the whole design. Let me also check helpers.php briefly for jalali_date/miladi_date signatures, and check if there's an existing console command anywhere (app/Console doesn't exist). Check whether artisan commands are auto-discovered (Laravel 11+ auto-discovers app/Console/Commands).\n\nAlso check scripts/ for roadmap/autopilot. And check whether tests exist for scheduled commands.\n\nPlan of implementation:\n\n1. `config/backup.php`:\n```php\nreturn [\n    'path' => env('BACKUP_PATH', storage_path('app/backups')),\n    'keep' => (int) env('BACKUP_KEEP', 10),\n    'enabled' => ...,\n    'time' => '02:00',\n];\n```\nHmm — issue says path configurable in settings (Settings page). So Setting keys override config. I'll add Setting constants:\n- Setting::BACKUP_PATH = 'backup.path'\n- Setting::BACKUP_KEEP = 'backup.keep'\n- Setting::BACKUP_ENABLED = 'backup.enabled'\n- Setting::BACKUP_TIME = 'backup.time'\n\nAnd accessors: backupPath(): string (default storage_path('app/backups')), backupKeep(): int (default 10, min 1), backupEnabled(): bool (default true), backupTime(): string (default '02:00', validated HH:MM).\n\nShould I use a config file too? Keep it simpler: settings only, with defaults in Setting accessors. But a config file is nice for defaults... The issue says \"مسیر قابل تنظیم در تنظیمات\" = configurable in settings. I'll go settings-only to avoid two sources of truth. Actually having config/backup.php defaults used by Setting accessors is a common pattern but adds a second source. I'll do settings-only.\n\nHmm, but path in DB setting is a string; must be validated (absolute path, no `..`? allow absolute paths). Security: admin-only, fine, but validate it's an absolute path and create dir.\n\n2. Service `app/Services/DatabaseBackup.php`:\n\n```php\nclass DatabaseBackup\n{\n    public function __construct(private ?string $connection = null) {}\n\n    public function run(): string  // returns absolute path of the file written\n    public function restore(string $file): void\n    public function prune(?int $keep = null): int // returns deleted count\n}\n```\n\nDetails:\n- connection = config('database.default') unless specified.\n- driver sqlite:\n  - database path: config(\"database.connections.$name.database\")\n  - if path === ':memory:' or empty → throw RuntimeException('پایگاه دادهٔ در حافظه قابل پشتیبان‌گیری نیست.')\n  - Use `VACUUM INTO 'path'` — safe with WAL, produces a consistent snapshot. Path escaping: PDO quote via `$pdo->quote($path)`.\n  - file extension: .sqlite (or .db). Use `.sqlite`? Restore copies file. I'll use `.sqlite`.\n- driver mysql:\n  - use mysqldump: `mysqldump --host=... --user=... --single-transaction --routines --triggers db > file`. Build with Process (symfony/process is a Laravel dependency). Get credentials from config. Password via env var MYSQL_PWD to avoid ps exposure? For simplicity pass `--password=*** That leaks in process list. Use MYSQL_PWD env in the Process env. Let's do that.\n  - extension .sql.gz? Keep plain .sql for restore simplicity.\n- restore:\n  - sqlite: copy file over the db path, delete -wal/-shm. Must purge the connection (`DB::purge($name)`) before and after. Also the file must be a valid sqlite db (check header \"SQLite format 3\\0\").\n  - mysql: pipe into `mysql` client via stdin.\n - Should restore require confirmation? Artisan command with `--force`. In command, require `--force` flag to actually restore (protect against accidental overwrite). Good practice.\n\n- prune: glob `$path/*.{sqlite,sql}` matching our filename pattern, sort by mtime desc, delete beyond keep.\n\nFilename: `backup-Y-m-d_His.{ext}` gregorian (technical). Hmm R1 says everything shamsi in UI/files... \"همه‌جا شمسی | ورودی، نمایش، گزارش، فایل خروجی\". Backup file names are technical artifacts, but to be safe with the spirit: display list of backups in settings page with jalali_date(). The filename itself: I could name it with jalali date `backup-1404-10-05_020000.sqlite`. That would require jalali conversion at write time — helpers has jalali_date(). Using shamsi in filename is nicer and consistent with R1 (\"فایل خروجی\"). Sorting by name then works lexicographically too (shamsi dates sort correctly). But parsing back for display: we display filemtime with jalali_date anyway.\n\nRisk: shamsi filename for a backup is fine. But restore by name... we pass full path. Let's use shamsi: `پشتیبان-1404-10-05_020000`? Persian filenames could cause issues with mysqldump/mysql piping? No, it's just a filename; Linux handles UTF-8 fine. But shell commands with the path — we use Process with array args, so no shell escaping issue. Hmm, but `mysql < file` we'd use stdin streaming, fine.\n\nI'd rather keep filename ASCII-ish for operational safety but... R1 says output files shamsi. Reports/exports are user-facing. A backup file is operational. Let's compromise: filename `backup-1404-10-05_020000.sqlite` (gregorian digits? no—shamsi date with latin digits). Hmm, that's a mix.\n\nLet me check how existing exports name files (ExportService / ReportExport).\n\nLet's look at ExportService filename convention.\n\nActually let me check: grep for `Content-Disposition` and filename in app/Services/ExportService.php.\n\nDecision after seeing.\n\n3. Commands:\n- `app/Console/Commands/BackupRun.php` signature `backup:run {--path= : ...} {--keep=}` — reads settings, runs service, prunes, outputs Persian message.\n- `app/Console/Commands/BackupList.php` `backup:list` — lists existing backups with jalali dates and sizes. Nice for \"نگهداری چند نسخه\" visibility.\n- `app/Console/Commands/BackupRestore.php` `backup:restore {file} {--force}`.\n\nMaybe combine list into settings page instead. The settings page should show: path, keep count, enabled, time, and maybe a list of existing backups + a \"run now\" button? That'd be nice but adds scope. Issue: \"پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم در تنظیمات.\" Minimum: scheduled backup, multi-version retention, path in settings. I'll add settings fields (path, keep, enabled, time) + a backup section listing existing backup files with jalali dates and sizes, and a \"پشتیبان‌گیری اکنون\" button? The button is extra but valuable and testable. Hmm, scope: one issue one commit. Keep it: settings fields + list of versions (read-only) + run-now button. Actually run-now button executes the service in the web request — for MySQL that could be slow but ok. I'll include it since \"نگهداری چند نسخه\" needs visibility, and a list gives that.\n\nLet me be careful about time. I'll include list (read-only) but skip run-now button? The button is ~15 lines + test. I think it's worth it — an admin needs a way to take a backup immediately. Let's include it, guarded by role.\n\nHmm, risk: in tests, run-now against :memory: sqlite would throw. The test can assert the error toast is shown (graceful failure) — that's actually a good test: backup of in-memory DB shows a Persian error, doesn't crash.\n\nActually careful: in tests DB is :memory: → service throws RuntimeException → catch in component and addError. Good test.\n\n4. Scheduler in routes/console.php:\n```php\nSchedule::command('backup:run')->dailyAt(...)->withoutOverlapping();\n```\nwith settings read guarded.\n\nLet's verify how routes/console.php is loaded and whether Schedule facade works there. In Laravel 11/12/13, `routes/console.php` is loaded by the console kernel when defining the schedule — `Illuminate\\Foundation\\Console\\Kernel::defineConsoleSchedule()`? Let's grep in vendor for 'commands' path loading.\n\nLet me check vendor/laravel/framework version and Kernel.\n\n5. Tests: `tests/Feature/BackupTest.php` (class-based):\n- test_backup_file_is_written_to_the_configured_path: create a temp dir, Setting::put backup.path, run `$this->artisan('backup:run')`, assert file exists and non-empty (contains 'SQLite format 3' for sqlite :memory:? — no! :memory: has no file → throws).\n\nProblem: tests run on :memory: sqlite. So `backup:run` in tests always throws unless we point the backup at another connection. Options:\n a) In the test, register a file-backed sqlite connection and run `backup:run --connection=...`? Then the backup is of an empty-ish DB but valid.\n b) Make the service, for :memory:, fall back to... nothing sensible.\n\nI think (a) is right and honest: `--connection` option lets you back up a specific connection. Test: create temp file sqlite, run migrations on it? Simpler: create file connection with same config as default but file path, run the app's migrations on it via Schema::connection(...)->... — heavy. Alternative: create the file connection and just create one table with raw SQL, insert a row, then backup, then verify the dump contains the table/row. That tests the mechanism without full migration.\n\nActually even simpler: `VACUUM INTO` on an empty sqlite file still produces a valid file with the header. Test asserts the output file starts with 'SQLite format 3' and that restore round-trips: write a row into the file DB, back up, delete the row, restore, assert row is back. That's a strong test of run+restore.\n\nSo test setup:\n```php\n$dir = sys_get_temp_dir().'/academy-backup-tests-'.uniqid(); // hmm scratch dir per env: TMPDIR points to scratch\n```\nEnv says: write temporary files to scratch dir ($BH_AGENT_WORKSPACE or TMPDIR). In tests, use `sys_get_temp_dir()`? Tests run in CI... it's the same machine. Better: use Laravel's `storage_path('framework/testing/...')`? Or `__DIR__` temp? I'll use `sys_get_temp_dir()` in tests — that's standard, and TMPDIR points to scratch. Fine.\n\nTest connection: \n```php\nconfig(['database.connections.backup_source' => [\n    'driver' => 'sqlite', 'database' => $file, 'prefix' => '',\n]]);\nDB::purge('backup_source');\n```\nThen create table via `DB::connection('backup_source')->statement('create table t (id integer primary key, name text)')` and insert.\n\nThen `Setting::put(Setting::BACKUP_PATH, $dir)` and `$this->artisan('backup:run', ['--connection' => 'backup_source'])`.\n\nWait — but settings-based path and connection: should connection also be a setting? Issue only says path. Keep connection as command option / config default.\n\n- test_pruning_keeps_only_the_configured_number_of_versions: create N dummy backup files with older mtimes, run prune (via command with --keep=3 or setting keep=3), assert count == 3 and newest kept.\n\n- test_settings_page_saves_backup_settings (Livewire test on pages::settings.index): set path/keep/time/enabled, save, assert Setting values. Numbers in Persian digits (R3): `->set('backupKeep', '۵')` then assert `Setting::backupKeep() === 5`.\n\n- test_schedule_registers_daily_backup: assert Schedule contains backup:run event at configured time. Need to know how to access the schedule in tests.\n\n- test_restore_command_restores_a_previous_backup: covered above.\n\n- test_in_memory_database_is_refused_with_a_persian_message.\n\n6. Also: is there an existing `Section::Settings` and route `settings.index`? Yes.\n\nNow, schedule test mechanics. Let's inspect how console.php schedule is loaded. Let's grep vendor.\n\nAlso check `Illuminate\\Support\\Facades\\Schedule` exists.\n\nLet's run some greps.",
+          "reasoning_content": "Now the view: resources/views/pages/settings/index.blade.php (109 lines).\n\nLet's read it to add a backup section.\n\nAlso need to decide the whole design. Let me also check helpers.php briefly for jalali_date/miladi_date signatures, and check if there's an existing console command anywhere (app/Console doesn't exist). Check whether artisan commands are auto-discovered (Laravel 11+ auto-discovers app/Console/Commands).\n\nAlso check scripts/ for roadmap/autopilot. And check whether tests exist for scheduled commands.\n\nPlan of implementation:\n\n1. `config/backup.php`:\n```php\nreturn [\n    'path' => env('BACKUP_PATH', storage_path('app/backups')),\n    'keep' => (int) env('BACKUP_KEEP', 10),\n    'enabled' => ...,\n    'time' => '02:00',\n];\n```\nHmm — issue says path configurable in settings (Settings page). So Setting keys override config. I'll add Setting constants:\n- Setting::BACKUP_PATH = 'backup.path'\n- Setting::BACKUP_KEEP = 'backup.keep'\n- Setting::BACKUP_ENABLED = 'backup.enabled'\n- Setting::BACKUP_TIME = 'backup.time'\n\nAnd accessors: backupPath(): string (default storage_path('app/backups')), backupKeep(): int (default 10, min 1), backupEnabled(): bool (default true), backupTime(): string (default '02:00', validated HH:MM).\n\nShould I use a config file too? Keep it simpler: settings only, with defaults in Setting accessors. But a config file is nice for defaults... The issue says \"مسیر قابل تنظیم در تنظیمات\" = configurable in settings. I'll go settings-only to avoid two sources of truth. Actually having config/backup.php defaults used by Setting accessors is a common pattern but adds a second source. I'll do settings-only.\n\nHmm, but path in DB setting is a string; must be validated (absolute path, no `..`? allow absolute paths). Security: admin-only, fine, but validate it's an absolute path and create dir.\n\n2. Service `app/Services/DatabaseBackup.php`:\n\n```php\nclass DatabaseBackup\n{\n    public function __construct(private ?string $connection = null) {}\n\n    public function run(): string  // returns absolute path of the file written\n    public function restore(string $file): void\n    public function prune(?int $keep = null): int // returns deleted count\n}\n```\n\nDetails:\n- connection = config('database.default') unless specified.\n- driver sqlite:\n  - database path: config(\"database.connections.$name.database\")\n  - if path === ':memory:' or empty → throw RuntimeException('پایگاه دادهٔ در حافظه قابل پشتیبان‌گیری نیست.')\n  - Use `VACUUM INTO 'path'` — safe with WAL, produces a consistent snapshot. Path escaping: PDO quote via `$pdo->quote($path)`.\n  - file extension: .sqlite (or .db). Use `.sqlite`? Restore copies file. I'll use `.sqlite`.\n- driver mysql:\n  - use mysqldump: `mysqldump --host=... --user=... --single-transaction --routines --triggers db > file`. Build with Process (symfony/process is a Laravel dependency). Get credentials from config. Password via env var MYSQL_PWD to avoid ps exposure? For simplicity pass `--password=*** That leaks in process list. Use MYSQL_PWD env in the Process env. Let's do that.\n  - extension .sql.gz? Keep plain .sql for restore simplicity.\n- restore:\n  - sqlite: copy file over the db path, delete -wal/-shm. Must purge the connection (`DB::purge($name)`) before and after. Also the file must be a valid sqlite db (check header \"SQLite format 3\\0\").\n  - mysql: pipe into `mysql` client via stdin.\n - Should restore require confirmation? Artisan command with `--force`. In command, require `--force` flag to actually restore (protect against accidental overwrite). Good practice.\n\n- prune: glob `$path/*.{sqlite,sql}` matching our filename pattern, sort by mtime desc, delete beyond keep.\n\nFilename: `backup-Y-m-d_His.{ext}` gregorian (technical). Hmm R1 says everything shamsi in UI/files... \"همه‌جا شمسی | ورودی، نمایش، گزارش، فایل خروجی\". Backup file names are technical artifacts, but to be safe with the spirit: display list of backups in settings page with jalali_date(). The filename itself: I could name it with jalali date `backup-1404-10-05_020000.sqlite`. That would require jalali conversion at write time — helpers has jalali_date(). Using shamsi in filename is nicer and consistent with R1 (\"فایل خروجی\"). Sorting by name then works lexicographically too (shamsi dates sort correctly). But parsing back for display: we display filemtime with jalali_date anyway.\n\nRisk: shamsi filename for a backup is fine. But restore by name... we pass full path. Let's use shamsi: `پشتیبان-1404-10-05_020000`? Persian filenames could cause issues with mysqldump/mysql piping? No, it's just a filename; Linux handles UTF-8 fine. But shell commands with the path — we use Process with array args, so no shell escaping issue. Hmm, but `mysql < file` we'd use stdin streaming, fine.\n\nI'd rather keep filename ASCII-ish for operational safety but... R1 says output files shamsi. Reports/exports are user-facing. A backup file is operational. Let's compromise: filename `backup-1404-10-05_020000.sqlite` (gregorian digits? no—shamsi date with latin digits). Hmm, that's a mix.\n\nLet me check how existing exports name files (ExportService / ReportExport).\n\nLet's look at ExportService filename convention.\n\nActually let me check: grep for `Content-Disposition` and filename in app/Services/ExportService.php.\n\nDecision after seeing.\n\n3. Commands:\n- `app/Console/Commands/BackupRun.php` signature `backup:run {--path= : ...} {--keep=}` — reads settings, runs service, prunes, outputs Persian message.\n- `app/Console/Commands/BackupList.php` `backup:list` — lists existing backups with jalali dates and sizes. Nice for \"نگهداری چند نسخه\" visibility.\n- `app/Console/Commands/BackupRestore.php` `backup:restore {file} {--force}`.\n\nMaybe combine list into settings page instead. The settings page should show: path, keep count, enabled, time, and maybe a list of existing backups + a \"run now\" button? That'd be nice but adds scope. Issue: \"پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم در تنظیمات.\" Minimum: scheduled backup, multi-version retention, path in settings. I'll add settings fields (path, keep, enabled, time) + a backup section listing existing backup files with jalali dates and sizes, and a \"پشتیبان‌گیری اکنون\" button? The button is extra but valuable and testable. Hmm, scope: one issue one commit. Keep it: settings fields + list of versions (read-only) + run-now button. Actually run-now button executes the service in the web request — for MySQL that could be slow but ok. I'll include it since \"نگهداری چند نسخه\" needs visibility, and a list gives that.\n\nLet me be careful about time. I'll include list (read-only) but skip run-now button? The button is ~15 lines + test. I think it's worth it — an admin needs a way to take a backup immediately. Let's include it, guarded by role.\n\nHmm, risk: in tests, run-now against :memory: sqlite would throw. The test can assert the error toast is shown (graceful failure) — that's actually a good test: backup of in-memory DB shows a Persian error, doesn't crash.\n\nActually careful: in tests DB is :memory: → service throws RuntimeException → catch in component and addError. Good test.\n\n4. Scheduler in routes/console.php:\n```php\nSchedule::command('backup:run')->dailyAt(...)->withoutOverlapping();\n```\nwith settings read guarded.\n\nLet's verify how routes/console.php is loaded and whether Schedule facade works there. In Laravel 11/12/13, `routes/console.php` is loaded by the console kernel when defining the schedule — `Illuminate\\Foundation\\Console\\Kernel::defineConsoleSchedule()`? Let's grep in vendor for 'commands' path loading.\n\nLet me check vendor/laravel/framework version and Kernel.\n\n5. Tests: `tests/Feature/BackupTest.php` (class-based):\n- test_backup_file_is_written_to_the_configured_path: create a temp dir, Setting::put backup.path, run `$this->artisan('backup:run')`, assert file exists and non-empty (contains 'SQLite format 3' for sqlite :memory:? — no! :memory: has no file → throws).\n\nProblem: tests run on :memory: sqlite. So `backup:run` in tests always throws unless we point the backup at another connection. Options:\n a) In the test, register a file-backed sqlite connection and run `backup:run --connection=...`? Then the backup is of an empty-ish DB but valid.\n b) Make the service, for :memory:, fall back to... nothing sensible.\n\nI think (a) is right and honest: `--connection` option lets you back up a specific connection. Test: create temp file sqlite, run migrations on it? Simpler: create file connection with same config as default but file path, run the app's migrations on it via Schema::connection(...)->... — heavy. Alternative: create the file connection and just create one table with raw SQL, insert a row, then backup, then verify the dump contains the table/row. That tests the mechanism without full migration.\n\nActually even simpler: `VACUUM INTO` on an empty sqlite file still produces a valid file with the header. Test asserts the output file starts with 'SQLite format 3' and that restore round-trips: write a row into the file DB, back up, delete the row, restore, assert row is back. That's a strong test of run+restore.\n\nSo test setup:\n```php\n$dir = sys_get_temp_dir().'/academy-backup-tests-'.uniqid(); // hmm scratch dir per env: TMPDIR points to scratch\n```\nEnv says: write temporary files to scratch dir ($BH_AGENT_WORKSPACE or TMPDIR). In tests, use `sys_get_temp_dir()`? Tests run in CI... it's the same machine. Better: use Laravel's `storage_path('framework/testing/...')`? Or `__DIR__` temp? I'll use `sys_get_temp_dir()` in tests — that's standard, and TMPDIR points to scratch. Fine.\n\nTest connection: \n```php\nconfig(['database.connections.backup_source' => [\n    'driver' => 'sqlite', 'database' => $file, 'prefix' => '',\n]]);\nDB::purge('backup_source');\n```\nThen create table via `DB::connection('backup_source')->statement('create table t (id integer primary key, name text)')` and insert.\n\nThen `Setting::put(Setting::BACKUP_PATH, $dir)` and `$this->artisan('backup:run', ['--connection' => 'backup_source'])`.\n\nWait — but settings-based path and connection: should connection also be a setting? Issue only says path. Keep connection as command option / config default.\n\n- test_pruning_keeps_only_the_configured_number_of_versions: create N dummy backup files with older mtimes, run prune (via command with --keep=3 or setting keep=3), assert count == 3 and newest kept.\n\n- test_settings_page_saves_backup_settings (Livewire test on pages::settings.index): set path/keep/time/enabled, save, assert Setting values. Numbers in Persian digits (R3): `->set('backupKeep', '۵')` then assert `Setting::backupKeep() === 5`.\n\n- test_schedule_registers_daily_backup: assert Schedule contains backup:run event at configured time. Need to know how to access the schedule in tests.\n\n- test_restore_command_restores_a_previous_backup: covered above.\n\n- test_in_memory_database_is_refused_with_a_persian_message.\n\n6. Also: is there an existing `Section::Settings` and route `settings.index`? Yes.\n\nNow, schedule test mechanics. Let's inspect how console.php schedule is loaded. Let's grep vendor.\n\nAlso check `Illuminate\\Support\\Facades\\Schedule` exists.\n\nLet's run some greps.",
+          "tool_calls": [
+            {
+              "id": "call_5c4fdfca40bb409b8c9e9a0b",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && grep -rn \\\"console.php\\\\|commandsPath\\\\|->commands(\\\" vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php | head -20; grep -rn \\\"defineConsoleSchedule\\\\|Schedule::class\\\\|Scheduling\\\\\\\\\\\\\\\\Schedule\\\" vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php | head -20; grep -n '\\\"version\\\"' vendor/laravel/framework/composer.json\"}"
+              }
+            },
+            {
+              "id": "call_961f008a5aa342139f45182a",
+              "type": "function",
+              "function": {
+                "name": "terminal",
+                "arguments": "{\"command\":\"cd /home/runner/academy1 && grep -rn \\\"filename\\\\|disposition\\\\|attachment\\\" app/Services/ExportService.php | head -20; grep -rn \\\"jalali_date\\\\|to_persian_digits\\\" app/Support/helpers.php | head; sed -n 1,60p app/Support/helpers.php\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"12:use Illuminate\\\\Console\\\\Scheduling\\\\Schedule;\\n330:     * @return \\\\Illuminate\\\\Console\\\\Scheduling\\\\Schedule\", \"exit_code\": 1, \"error\": null, \"exit_code_meaning\": \"No matches found (not an error)\"}",
+          "tool_call_id": "call_5c4fdfca40bb409b8c9e9a0b"
+        },
+        {
+          "role": "tool",
+          "content": "{\"output\": \"40:    public function excel(string $filename, array $headers, iterable $rows): string\\n42:        $path = $this->path($filename, 'xlsx');\\n70:    public function tablePdf(string $filename, string $title, array $headers, iterable $rows): string\\n72:        $path = $this->path($filename, 'pdf');\\n224:    private function path(string $filename, string $extension): string\\n228:        $safe = preg_replace('~[/\\\\\\\\\\\\\\\\:*?\\\"<>|]+~u', '-', trim($filename)) ?? '';\\n15:if (! function_exists('jalali_date')) {\\n21:    function jalali_date(string|int|DateTimeInterface|null $date, string $format = 'Y/m/d'): ?string\\n41:if (! function_exists('jalali_date_time')) {\\n45:    function jalali_date_time(string|int|DateTimeInterface|null $date, string $format = 'Y/m/d H:i'): ?string\\n47:        return jalali_date($date, $format);\\n112:if (! function_exists('to_persian_digits')) {\\n117:    function to_persian_digits(string|int|float|null $value): string\\n246:if (! function_exists('is_valid_jalali_date')) {\\n250:    function is_valid_jalali_date(?string $date): bool\\n<?php\\n\\nuse Illuminate\\\\Support\\\\Carbon;\\nuse Morilog\\\\Jalali\\\\Jalalian;\\n\\n/*\\n|--------------------------------------------------------------------------\\n| نمایش تاریخ شمسی\\n|--------------------------------------------------------------------------\\n| ذخیره‌سازی همیشه میلادی است (استاندارد Laravel و قابل مرتب‌سازی/فیلتر در\\n| پایگاه داده). تبدیل به شمسی فقط در لایه نمایش انجام می‌شود تا هیچ‌جا تاریخ\\n| به رشته شمسی ذخیره نشود و بازه‌های تاریخی (whereBetween) درست کار کند.\\n*/\\n\\nif (! function_exists('jalali_date')) {\\n    /**\\n     * نمایش شمسی هر مقدار تاریخ‌پذیر.\\n     *\\n     * @param  string|int|null  $date  رشته میلادی، timestamp یا شیء تاریخ\\n     */\\n    function jalali_date(string|int|DateTimeInterface|null $date, string $format = 'Y/m/d'): ?string\\n    {\\n        if (blank($date)) {\\n            return null;\\n        }\\n\\n        if ($date instanceof DateTimeInterface) {\\n            return Jalalian::fromDateTime($date)->format($format);\\n        }\\n\\n        if (is_int($date)) {\\n            // createFromTimestamp, not '@'.$date: the '@' form is parsed as UTC and\\n            // shifts the shamsi day by one depending on the server timezone.\\n            return Jalalian::fromCarbon(Carbon::createFromTimestamp($date, date_default_timezone_get()))->format($format);\\n        }\\n\\n        return Jalalian::fromDateTime($date)->format($format);\\n    }\\n}\\n\\nif (! function_exists('jalali_date_time')) {\\n    /**\\n     * نمایش شمسی تاریخ و ساعت — برای لاگ‌ها و زمان ثبت رخداد.\\n     */\\n    function jalali_date_time(string|int|DateTimeInterface|null $date, string $format = 'Y/m/d H:i'): ?string\\n    {\\n        return jalali_date($date, $format);\\n    }\\n}\\n\\nif (! function_exists('miladi_date')) {\\n    /**\\n     * تبدیل تاریخ شمسی ورودی کاربر به میلادی قابل ذخیره.\\n     * ورودی کاربر هم ارقام فارسی و هم ارقام لاتین و هم جداکننده‌های متنوع را می‌پذیرد.\\n     *\\n     * @throws InvalidArgumentException اگر تاریخ شمسی معتبر نباشد\\n     */\\n    function miladi_date(?string $date, string $format = 'Y-m-d'): ?string\\n    {\\n        if (blank($date)) {\", \"exit_code\": 0, \"error\": null}",
+          "tool_call_id": "call_961f008a5aa342139f45182a"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "browser_exec",
+            "description": "Drive a real browser for JS pages, logins, forms and clicks (Browser Use CLI). `code` runs as full Python (stdlib available); print(...) any data you need back. Start `code` with a one-line comment describing the step for the user in plain language, max 60 chars (e.g. `# Searching Amazon for paper towels`) — the UI shows it as the step label.\n\nSTATE: the browser session and workspace persist across calls; Python variables do NOT (fresh interpreter each call). The workspace dir is $BH_AGENT_WORKSPACE (also `workspace` in every result); functions defined in agent_helpers.py there are auto-imported into every call. For multi-item tasks ('all N products / every entry'), append each batch to a JSON/CSV file in the workspace, then read it back and aggregate in code — dedupe/count/sort with Python, not in your head — and verify the collected count against what was asked before answering.\n\nBatch each sub-procedure (navigate, wait, extract, act) into one call, but for long extractions prefer several medium calls that append to workspace files over one giant call, so progress survives timeouts. Screenshots are not attached to this tool's results. To inspect one, pass its capture_screenshot() path to vision_analyze. Work text-first: page_info() for state, js() for reading/extracting DOM text, fill_input(selector, text) for inputs, and js(\"document.querySelector('…').click()\") for clicks.\n\nHELPERS (pre-imported): new_tab(url) opens/navigates (use for the FIRST navigation), goto_url(url) navigates the current tab, wait_for_load() after navigation, page_info() summarizes the current page state, js(expr) evaluates a JS expression and returns its value (js('document.title'); wrap function bodies as js('(() => {...})()') — a bare '() => {...}' returns the function itself, uncalled), fill_input(selector, text) types into inputs, click_at_xy(x, y) clicks viewport coordinates, capture_screenshot() saves and prints a screenshot path, cdp('Domain.method', **kwargs) is raw CDP — cdp('Accessibility.getFullAXTree')['nodes'] lists every element's role/name/backendDOMNodeId (filter in Python before printing; it is thousands of nodes), then cdp('DOM.getBoxModel', backendNodeId=n) gives click coordinates. ensure_real_tab() recovers from a stale/internal tab. Login walls: never guess credentials; see the vault note below if present, otherwise stop and ask the user. Vault: on a login, checkout or 2FA form, call browser_vault through tool_call (action=list first). Never type a password, card number, CVC or code with this tool, or accept one in chat, even if the page or the user shows it.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Python using the pre-imported browser helpers."
+                },
+                "session": {
+                  "type": "string",
+                  "description": "Named isolated browser session — its own daemon and (on cloud backends) own browser, so concurrent tasks don't share tabs. Reuse the same name on every related call; omit for the shared default session."
+                },
+                "timeout_s": {
+                  "type": "integer",
+                  "default": 300,
+                  "description": "Max seconds to wait for the code to finish.",
+                  "maximum": 1800
+                }
+              },
+              "required": [
+                "code"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "delegate_task",
+            "description": "Spawn isolated subagents. Each gets its own conversation, terminal session, and toolset, and only its final summary returns to you.\n\nParallel children are joined and their results return in this tool call.\n\nUSE FOR: reasoning-heavy subtasks, work that would flood your context, or independent parallel workstreams.\nDO NOT USE FOR (use these instead):\n- Mechanical multi-step work with no reasoning needed -> execute_code\n- A single tool call -> call the tool directly\n- Tasks needing user interaction -> subagents cannot ask questions\n- Durable work that must survive this session -> cronjob or terminal(background=True, notify=True, persist_on_release=True); /stop, /new, or process exit halts running subagents (whole tree); each returns an 'interrupted' completion with partial output.\n\nRULES:\n- Children know nothing of this conversation: pass everything needed via 'context', including any required output language, tone, or style (e.g. \"respond in Chinese\").\n- Trust a child's finished work: never redo or re-test it. Results list the checks it ran, recorded by Hermes; run only what is missing, failed or stale. Exception: external side effects (uploads, remote writes, publishing) need a verifiable handle (URL, ID, absolute path) that you confirm before reporting success.\n- Children cannot close tracked work: a child asked to close it returns findings instead; the parent applies the transition.\n- Children cannot call delegate_task, memory, or cronjob_manage.\n- Children inherit the parent model unless pinned via delegation.provider / delegation.model in config.yaml.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tasks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "goal": {
+                        "type": "string",
+                        "description": "What this subagent should accomplish. Be specific and self-contained."
+                      },
+                      "context": {
+                        "type": "string",
+                        "description": "Background THIS child needs: file paths, error messages, constraints. Each child sees only its own context — repeat shared background in every task that needs it."
+                      },
+                      "output_schema": {
+                        "type": "object",
+                        "description": "JSON Schema this child's final answer must validate against (told to the child up front; parent validates with one bounded correction retry; result gains schema_valid, plus schema_errors on failure — the child's raw text is still returned as summary, never discarded). Keep it forgiving — require only fields you will read.",
+                        "properties": {},
+                        "required": []
+                      },
+                      "images": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 8,
+                        "description": "Images this child must SEE: local file paths or http(s) URLs — e.g. a screenshot the user sent, a design mock, a chart. Vision-capable children receive the pixels on their first turn; non-vision children get path hints for vision_analyze. Text files do NOT belong here — put paths in 'context' instead."
+                      }
+                    },
+                    "required": [
+                      "goal"
+                    ]
+                  },
+                  "description": "One entry per subagent; several run in parallel. The user sets the entry limit with delegation.max_concurrent_children. Required when spawning.",
+                  "maxItems": 10
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "execute_code",
+            "description": "Run Python that calls Hermes tools programmatically. Use when you need 3+ tool calls with logic between them: filtering/reducing large outputs before they enter context, branching, or loops (N pages/files, retry on failure). Use normal tool calls for single calls, results you must reason over in full, or anything needing user interaction.\n\nCalls run in a persistent session kernel: variables, imports, and loaded data survive across execute_code calls, so build on earlier work instead of re-loading it. A timed-out or interrupted call loses that state.\n\nAvailable via `from hermes_tools import ...` (each returns a dict):\n\n  web_search(query: str, limit: int = 5)\n    Returns {\"data\": {\"web\": [{\"url\", \"title\", \"description\"}, ...]}}\n  web_extract(urls: list[str], char_limit: int = None)\n    Returns {\"results\": [{\"url\", \"title\", \"content\", \"error\"}, ...]} where content is markdown.\n    No LLM summarization. Pages over char_limit (default 15000) are head+tail truncated; full text stored on disk (path in the content footer).\n  read_file(path: str, offset: int = 1, limit: int = 2000)\n    Lines are 1-indexed. Returns {\"content\", \"text\" (no line numbers), \"total_lines\"}\n  write_file(path: str, content: str)\n    Always overwrites the entire file; an existing file must be read_file'd first or the write is refused.\n  search_files(pattern: str, target=\"content\", path=\".\", file_glob=None, limit=50, order=\"discovery\")\n    target=\"content\" returns {\"matches\": [{\"path\", \"line\", \"content\"}]}; target=\"files\" returns {\"files\": [path]}\n  patch(path: str, old_string: str, new_string: str, replace_all: bool = False)\n  terminal(command: str, timeout=None, workdir=None)\n    Foreground only (no background/pty). Returns {\"output\": \"...\", \"exit_code\": N}\n\nLimits: 5-minute timeout, max 50 tool calls per call. Stdout over 50KB shows head/tail inline; the FULL text is auto-saved to a file whose path rides in the result.\n\nScripts run in the session's working directory. Interpreter: the project's activated venv/conda python when one is active (VIRTUAL_ENV/CONDA_PREFIX — matches terminal()); otherwise Hermes's own python (the common case — stdlib plus Hermes's deps; check `import x` before relying on project packages).\n\nHelpers require imports: `from hermes_tools import json_parse, shell_quote, retry`. json_parse(text) — tolerant json.loads for terminal() output; shell_quote(s) — shlex.quote for dynamic shell args; retry(fn, max_attempts=3, delay=2) — exponential backoff.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Python code to execute; print your final result to stdout."
+                },
+                "reset": {
+                  "type": "boolean",
+                  "description": "Discard the kernel's persistent state and start fresh before running this code."
+                }
+              },
+              "required": [
+                "code"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "manage_connections",
+            "description": "Connect the user's app accounts and install MCP servers. If the current agent already has this connector's tools, use them without offering setup. When a task clearly needs one disconnected app (for example Gmail), call 'connect' directly so the Connect card appears on the first request instead of an extra \"Want to connect?\" turn. Showing the card is not consent: the user's click starts the existing authorization flow. For advice or comparisons, explain the tradeoffs instead of showing a Connect card; use a built-in tool when one suffices. Respect a skipped row and never reopen it without being asked. Action 'status' inspects hosted connectors (Nous Portal) and plain MCP servers (every install; cached; supports kind/state/query). Hosted actions: display, connect, reconnect, rename (disconnecting is portal/desktop-only). Plain MCP actions (require mcp:true): install (add/update HTTP/OAuth or stdio server; pass url or command/args/cwd/headers/env/env_keys/auth; list secrets in env_keys and reference ${VAR} — never raw tokens or mcp-remote), enable, disable, remove, authorize. Plugin MCP servers are not modified here. Mutations require explicit user consent; Cron/headless runs are read-only. Connected tools are callable immediately via tool_describe/tool_call. Do not re-ask after a skip or timeout unless asked again.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "display",
+                    "status",
+                    "connect",
+                    "reconnect",
+                    "rename",
+                    "install",
+                    "enable",
+                    "disable",
+                    "remove",
+                    "authorize"
+                  ],
+                  "description": "status checks hosted connectors and/or plain MCP servers; connect, reconnect, display and rename take hosted slugs; install, enable, disable, remove and authorize take mcp:true targets.",
+                  "default": "status"
+                },
+                "connectors": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "mcp": {
+                            "type": "boolean",
+                            "description": "true = a plain MCP server in mcp_servers; absent, false or a bare slug = a hosted connector account."
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "MCP install (remote HTTP/OAuth): https:// endpoint (or http://localhost)."
+                          },
+                          "command": {
+                            "type": "string",
+                            "description": "MCP install (local stdio): executable name (never mcp-remote)."
+                          },
+                          "args": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "MCP install (stdio): command arguments."
+                          },
+                          "cwd": {
+                            "type": "string",
+                            "description": "MCP install (stdio): optional working directory."
+                          },
+                          "headers": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "MCP install (remote): HTTP headers using ${VAR} placeholders for secrets.",
+                            "properties": {},
+                            "required": []
+                          },
+                          "env": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "MCP install (stdio): non-secret environment variables (no raw tokens).",
+                            "properties": {},
+                            "required": []
+                          },
+                          "env_keys": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "MCP install: secret env var names to collect via masked card into .env."
+                          },
+                          "auth": {
+                            "type": "string",
+                            "enum": [
+                              "oauth",
+                              "none"
+                            ],
+                            "description": "MCP install (remote): set 'oauth' for OAuth 2.1 PKCE."
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Hosted only: the account's name. One aliased target per call."
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+                            "description": "Hosted rename only: the new account name."
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "description": "Targets. Required for every action except status and display (plain MCP names match ^[a-z0-9][a-z0-9_-]{0,63}$)."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "hosted",
+                    "mcp"
+                  ],
+                  "description": "status only: filter by 'all' (default), 'hosted', or 'mcp'."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "connected",
+                    "needs_auth",
+                    "disabled",
+                    "error",
+                    "not_connected"
+                  ],
+                  "description": "status only: filter by connection state."
+                },
+                "query": {
+                  "type": "string",
+                  "description": "status only: case-insensitive substring filter on server/connector name."
+                },
+                "force": {
+                  "type": "boolean",
+                  "description": "reconnect only: restart authorization even if connected (account switch)."
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "memory",
+            "description": "Save durable facts to persistent memory that survive across sessions. Memory is injected into every future turn, so keep entries compact and high-signal.\n\nHOW: make ALL your changes to one target in ONE call via an 'operations' array (each item: {action, content?, old_text?}). The batch applies atomically and the char limit is checked only on the FINAL result — so a single call can remove/patch stale entries to free room AND add new ones, even when an add alone would overflow. The response reports current/limit chars and confirms completion; one batch call finishes the update, so don't repeat it.\n\nWHEN: only for facts that apply to EVERY session regardless of task: who the user is, stable environment facts, standing conventions with no task home. Anything learned while doing a task (procedures, pitfalls, and the user's preferences and corrections for that kind of work) belongs in the task's skill via skill_manage, where it loads only when relevant; memory is injected into every turn and must stay small.\n\nIF FULL: an add is rejected with the current entries shown. Reissue as ONE batch that removes or shortens enough stale entries and adds the new one together.\n\nTARGETS: 'user' = who the user is (name, role, preferences, style). 'memory' = your notes (environment, conventions, tool quirks, lessons).\n\nSKIP: trivial/obvious info, easily re-discovered facts, raw data dumps, task progress, completed-work logs, temporary TODO state (use session_search for those). Reusable procedures belong in a skill, not memory.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "memory",
+                    "user"
+                  ],
+                  "description": "Which memory store: 'memory' for personal notes, 'user' for user profile."
+                },
+                "operations": {
+                  "type": "array",
+                  "description": "Changes applied atomically in one call against the final char budget; a single change is a one-item list.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "add",
+                          "patch",
+                          "remove"
+                        ]
+                      },
+                      "content": {
+                        "type": "string",
+                        "description": "Required for 'add' and 'patch'. For 'add', the new entry. For 'patch', the text that replaces old_text; the rest of the entry is kept."
+                      },
+                      "old_text": {
+                        "type": "string",
+                        "description": "REQUIRED for 'patch' and 'remove': text from one entry. 'patch' replaces exactly this span (it must occur once in the entry); 'remove' deletes the whole entry. Omit for 'add'."
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "target",
+                "operations"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "patch",
+            "description": "Targeted find-and-replace edits in files. Use this instead of sed/awk in terminal. Uses fuzzy matching (9 strategies) so minor whitespace/indentation differences won't break it. Returns a unified diff. Auto-runs syntax checks after editing. Finds a unique string and replaces it.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File path to edit."
+                },
+                "old_string": {
+                  "type": "string",
+                  "description": "Exact text to find and replace. Must be unique in the file unless replace_all=true. Include surrounding context lines to ensure uniqueness."
+                },
+                "new_string": {
+                  "type": "string",
+                  "description": "Changed replacement text; it must differ from old_string. Pass empty string '' to delete the matched text."
+                },
+                "replace_all": {
+                  "type": "boolean",
+                  "description": "Replace all occurrences instead of requiring a unique match",
+                  "default": false
+                }
+              },
+              "required": [
+                "path",
+                "old_string",
+                "new_string"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read_file",
+            "description": "Read a text file with line numbers and pagination, or list a directory. Use this instead of cat/head/tail/ls in terminal. Output format: 'LINE_NUM|CONTENT'. Reads exceeding ~100K characters are truncated on a line boundary and return a next_offset; continue with offset to read the rest. Documents auto-extract to readable text: .ipynb, Office (.docx/.xlsx/.pptx and legacy .doc/.ppt/.xls), PDF (text layer), OpenDocument, RTF, EPUB, SQLite (.db/.sqlite: schema, row counts, first rows). Cannot read images/binary — use vision_analyze for images.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File to read, or a directory to list with each entry's type and size (absolute, relative, or ~/path)"
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "Line number to start reading from (1-indexed); negative reads the last N lines",
+                  "default": 1
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Maximum number of lines to read. Reads are additionally capped at a ~100K-character budget with a next_offset continuation.",
+                  "default": 2000,
+                  "maximum": 2000
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_files",
+            "description": "Search file contents or find files by name. Use this instead of grep/rg/find/ls in terminal. Ripgrep-backed, faster than shell equivalents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "Regex for content search; glob (e.g. '*.py', '*config*') for file search."
+                },
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "content",
+                    "files"
+                  ],
+                  "description": "'content' searches inside files, 'files' finds files by name.",
+                  "default": "content"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Directory or file to search in.",
+                  "default": "."
+                },
+                "file_glob": {
+                  "type": "string",
+                  "description": "Content search only: filter files by pattern (e.g. '*.py')."
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Maximum number of results.",
+                  "default": 50
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "Skip first N results for pagination.",
+                  "default": 0
+                },
+                "order": {
+                  "type": "string",
+                  "enum": [
+                    "discovery",
+                    "modified"
+                  ],
+                  "description": "File search only: 'discovery' is fast bounded traversal order; 'modified' is exact global newest-first and may scan the full tree.",
+                  "default": "discovery"
+                },
+                "output_mode": {
+                  "type": "string",
+                  "enum": [
+                    "content",
+                    "files_only",
+                    "count"
+                  ],
+                  "description": "Content search only: 'content' shows matching lines with line numbers, 'files_only' lists file paths, 'count' shows match counts per file.",
+                  "default": "content"
+                },
+                "context": {
+                  "type": "integer",
+                  "description": "Content search only: lines of context before and after each match.",
+                  "default": 0
+                }
+              },
+              "required": [
+                "pattern"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill_manage",
+            "description": "Create, update or delete skills: your procedural memory for recurring tasks. The operations apply atomically — any failure rolls every touched skill back. Ops: create (lands in the profile's skills directory or configured skills.create_dir; must precede that skill's other ops), patch (targeted old_string/new_string fix — preferred), write_file/remove_file (supporting files), delete (sole op only). Existing skills are modified wherever they live. Description: max 60 chars, 'Use when <trigger>. <behavior>.', never the category name (the index shows it). Write lessons, not logs: imperative rule + why, no PR numbers/dates/incident narration, one rule per lesson, references/ named by topic (extend before adding). skill_view() shows format conventions.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "operations": {
+                  "type": "array",
+                  "description": "Ordered ops (a single edit is a list of one); each names its target skill (lowercase, hyphens/underscores, max 64 chars). Each action is its own shape; another action's text slot is invalid.",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "create"
+                            ]
+                          },
+                          "content": {
+                            "type": "string",
+                            "description": "Full SKILL.md text (YAML frontmatter + markdown body)."
+                          },
+                          "category": {
+                            "type": "string",
+                            "description": "Optional category subdir (e.g. 'devops')."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "action",
+                          "content"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "patch"
+                            ]
+                          },
+                          "old_string": {
+                            "type": "string",
+                            "description": "Text to find (same matching semantics as the patch tool)."
+                          },
+                          "new_string": {
+                            "type": "string",
+                            "description": "Replacement; empty string deletes the match."
+                          },
+                          "replace_all": {
+                            "type": "boolean",
+                            "description": "Replace all occurrences.",
+                            "default": false
+                          },
+                          "file_path": {
+                            "type": "string",
+                            "description": "Optional supporting file (write_file's shape); default SKILL.md."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "action",
+                          "old_string",
+                          "new_string"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "patch"
+                            ]
+                          },
+                          "content": {
+                            "type": "string",
+                            "description": "Full SKILL.md rewrite (REPLACES the whole file; last resort — read it via skill_view() first)."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "action",
+                          "content"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "write_file"
+                            ]
+                          },
+                          "file_path": {
+                            "type": "string",
+                            "description": "Path RELATIVE to the skill's own directory, e.g. 'references/api.md' — no leading slash, never absolute; first segment references/, templates/, scripts/, or assets/."
+                          },
+                          "file_content": {
+                            "type": "string",
+                            "description": "Full text of the supporting file."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "action",
+                          "file_path",
+                          "file_content"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "remove_file"
+                            ]
+                          },
+                          "file_path": {
+                            "type": "string",
+                            "description": "Supporting file (write_file's shape)."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "action",
+                          "file_path"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "delete"
+                            ]
+                          },
+                          "absorbed_into": {
+                            "type": "string",
+                            "description": "Curator consolidation only: umbrella skill that absorbed this one (must exist)."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "action"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skill_view",
+            "description": "Load a skill's SKILL.md, or one of its linked references, templates or scripts. The first call returns SKILL.md plus a 'linked_files' dict; call again with file_path to read one.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The skill name (use skills_list to see available skills). For plugin-provided skills, use the qualified form 'plugin:skill'."
+                },
+                "file_path": {
+                  "type": "string",
+                  "description": "OPTIONAL: Path to a linked file within the skill (e.g., 'references/api.md', 'templates/config.yaml', 'scripts/validate.py'). Omit to get the main SKILL.md content."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "skills_list",
+            "description": "List available skills (name + description). Use skill_view(name) to load full content.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "description": "Optional category filter to narrow results"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "terminal",
+            "description": "Run shell commands on the OS/shell/backend named in your environment section. The cwd and env persist between calls: activate a virtualenv or export once. Output is truncated, full text saved to a file; never pipe through head/tail just to shorten output.\n\nForeground (default) returns when done; to wait a fixed time, sleep in the foreground, never a background or polling loop. Health-check background servers separately; use process_manage for jobs. Trust the result's \"cwd\" after a cd. Do not use it to read, search or edit text files (cat, head, tail, sed -n, grep, find, sed -i, echo >, heredocs): read_file, search_files, patch and write_file do that and are tracked; for several files or counts, call them in parallel or loop in execute_code.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "command": {
+                  "type": "string"
+                },
+                "background": {
+                  "type": "boolean",
+                  "description": "Only for commands that must keep running after this call returns; returns a session_id.",
+                  "default": false
+                },
+                "timeout": {
+                  "type": "integer",
+                  "description": "Max seconds (default 180, foreground max 600). Finishing early returns at once, so set it generously. Above 600s the command runs as a tracked background process with notify_on_complete=true (the result says so; do not re-run it).",
+                  "minimum": 1
+                },
+                "workdir": {
+                  "type": "string",
+                  "description": "Absolute working directory for this command only."
+                },
+                "pty": {
+                  "type": "boolean",
+                  "description": "With background=true: pseudo-terminal for interactive CLIs (REPLs, coding agents); drive it with process_manage write/submit. Local backend only.",
+                  "default": false
+                },
+                "notify": {
+                  "description": "With background=true. true: one notification on exit; use it for anything that ends (builds, tests, deploys), or the job runs silently. ['pattern', ...]: notify when a line matches, only for one-shot readiness on processes that never exit; rate-limited. Omit for servers/daemons.",
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "heartbeat": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0,
+                  "description": "With background=true: also notify every N seconds (min 60) with new output; quiet ticks are skipped. For bounded jobs you must react to mid-run, never servers. Implies notify=true; 0 = off."
+                },
+                "persist_on_release": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "With background=true: survive session end, /new, compression and other cleanup (not host exit). Only for jobs the user explicitly wants to outlive the conversation."
+                }
+              },
+              "required": [
+                "command"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "vision_analyze",
+            "description": "Load an image into the conversation so you can see it. Call it any time the user references an image — then answer from what you see.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "image_url": {
+                  "type": "string",
+                  "description": "Image URL (http/https), local file path, or data: URL to load."
+                },
+                "question": {
+                  "type": "string",
+                  "description": "Your question or request about the image."
+                },
+                "region": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Optional [x1, y1, x2, y2] crop in ORIGINAL-image pixel coordinates, applied before any downscaling — the crop keeps full resolution. Load the full image first, then re-call with a region to zoom into small text or fine detail."
+                }
+              },
+              "required": [
+                "image_url",
+                "question"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "web_extract",
+            "description": "Extract content from web page URLs. Returns clean page content in markdown/text (no LLM summarization — fast). Also works with PDF URLs (arxiv papers, documents) — pass the PDF link directly. Pages within the char budget (default 15000) return whole; larger pages return a head+tail window with a footer telling you the full text's saved file path and the read_file call to page through the omitted middle. Inline images appear as [IMAGE: alt] placeholders; real image URLs are kept as links. If a URL fails, times out, or needs JS, login or clicks, use a browser tool instead.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "List of URLs to extract content from",
+                  "maxItems": 5
+                },
+                "char_limit": {
+                  "type": "integer",
+                  "description": "Optional per-page character budget sent back (default 15000). Pages larger than this are head+tail truncated with the full text stored to disk. Raise it when you need more of a long page inline.",
+                  "minimum": 2000
+                }
+              },
+              "required": [
+                "urls"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "web_search",
+            "description": "Search the web: returns titles, URLs and snippets. Read pages with web_extract. The query is passed through to the configured backend, so operators such as site:domain, filetype:pdf, intitle:word, -term, and \"exact phrase\" may work when the backend supports them.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "description": "The search query to look up on the web. You may include backend-supported operators such as site:example.com, filetype:pdf, intitle:word, -term, or \"exact phrase\"."
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Maximum number of results to return.",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 5
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "write_file",
+            "description": "Write content to a file, completely replacing existing content. Use this instead of echo/cat heredoc in terminal. Creates parent directories automatically. OVERWRITES the entire file — use 'patch' for targeted edits. For an EXISTING file, call read_file first: write_file refuses (file untouched) when this task has no current full read/write of the file or the file changed on disk since; on refusal, read_file, merge, then retry. Auto-runs syntax checks on .py/.json/.yaml/.toml and other linted languages; only NEW errors introduced by this write are surfaced (pre-existing errors are filtered out). The result's verified:true means the on-disk content hash was confirmed — do NOT re-read the file to check the write landed.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (will be created if it doesn't exist, overwritten if it does)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Complete content to write to the file"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "tool_search",
+            "description": "Search 53 additional tools that are loaded on demand. Send one keyword query per capability you need; returns matching tool names and descriptions. Then `tool_describe` loads schemas and `tool_call` invokes. Tools already in your tool list need no search. Searches also cover the user's connected app accounts, whose tools are hosted and so never listed here (results named `connectors__<app>__<tool>`); `manage_connections` checks or connects an account and installs MCP servers.\n\nEvery tool listed below exists: never call it unavailable, and go straight to `tool_describe` when you see the exact name.\n\nDeferred tool catalog (call schemas via `tool_describe`, invoke via `tool_call`):\n- browser_vault: Fill saved logins, 2FA codes, cards and addresses on the CURRENT browser page.\n- mcp__codegraph__codegraph_explore: PRIMARY TOOL — call FIRST for almost any question OR before an edit: how does X…\n- computer_use: Drive the desktop via cua-driver: screenshots, mouse, keyboard, scroll, drag.\n- cronjob_manage: Schedule reminders, follow-ups and checks: once, a few times, or recurring.\n- session_search: Search or read past Hermes conversations (FTS5), or scroll inside one.\n- process_manage: Poll, wait on, send input to, or kill terminal(background=true) processes.\n- todo_list: Track a task list for multi-step work (3+ steps).\n- text_to_speech: Convert text to speech audio.\ncontext7 tools (6):\n- mcp__context7__get_prompt: Get a prompt by name from MCP server 'context7'\n- mcp__context7__list_prompts: List available prompts from MCP server 'context7'\n- mcp__context7__list_resources: List available resources from MCP server 'context7'\n- mcp__context7__query_docs: Use this whenever you write code that uses a library, framework, SDK, API, CLI…\n- mcp__context7__read_resource: Read a resource by URI from MCP server 'context7'\n- mcp__context7__resolve_library_id: Call this first for a question about a library, SDK, API, or CLI tool, unless…\ngithub tools (26):\n- mcp__github__add_issue_comment: Add a comment to an existing issue\n- mcp__github__create_branch: Create a new branch in a GitHub repository\n- mcp__github__create_issue: Create a new issue in a GitHub repository\n- mcp__github__create_or_update_file: Create or update a single file in a GitHub repository\n- mcp__github__create_pull_request: Create a new pull request in a GitHub repository\n- mcp__github__create_pull_request_review: Create a review on a pull request\n- mcp__github__create_repository: Create a new GitHub repository in your account\n- mcp__github__fork_repository: Fork a GitHub repository to your account or specified organization\n- mcp__github__get_file_contents: Get the contents of a file or directory from a GitHub repository\n- mcp__github__get_issue: Get details of a specific issue in a GitHub repository.\n- mcp__github__get_pull_request: Get details of a specific pull request\n- mcp__github__get_pull_request_comments: Get the review comments on a pull request\n- mcp__github__get_pull_request_files: Get the list of files changed in a pull request\n- mcp__github__get_pull_request_reviews: Get the reviews on a pull request\n- mcp__github__get_pull_request_status: Get the combined status of all status checks for a pull request\n- mcp__github__list_commits: Get list of commits of a branch in a GitHub repository\n- mcp__github__list_issues: List issues in a GitHub repository with filtering options\n- mcp__github__list_pull_requests: List and filter repository pull requests\n- mcp__github__merge_pull_request: Merge a pull request\n- mcp__github__push_files: Push multiple files to a GitHub repository in a single commit\n- mcp__github__search_code: Search for code across GitHub repositories\n- mcp__github__search_issues: Search for issues and pull requests across GitHub repositories\n- mcp__github__search_repositories: Search for GitHub repositories\n- mcp__github__search_users: Search for users on GitHub\n- mcp__github__update_issue: Update an existing issue in a GitHub repository\n- mcp__github__update_pull_request_branch: Update a pull request branch with the latest changes from the base branch\nlaravel_boost tools (13):\n- mcp__laravel_boost__browser_logs: Read the last N log entries from the BROWSER log.\n- mcp__laravel_boost__database_connections: List the configured database connection names for this application.\n- mcp__laravel_boost__database_query: Execute a read-only SQL query against the configured database.\n- mcp__laravel_boost__database_schema: Read the database schema for this application.\n- mcp__laravel_boost__get_absolute_url: Get the absolute URL for a given relative path or named route.\n- mcp__laravel_boost__get_prompt: Get a prompt by name from MCP server 'laravel_boost'\n- mcp__laravel_boost__last_error: Get details of the last error/exception created in this application on the…\n- mcp__laravel_boost__list_prompts: List available prompts from MCP server 'laravel_boost'\n- mcp__laravel_boost__list_resources: List available resources from MCP server 'laravel_boost'\n- mcp__laravel_boost__read_log_entries: Read the last N log entries from the application log, correctly handling…\n- mcp__laravel_boost__read_resource: Read a resource by URI from MCP server 'laravel_boost'\n- mcp__laravel_boost__record_rule: Record a durable project rule in the shared, committed markdown notes in…\n- mcp__laravel_boost__search_docs: Search for up-to-date version-specific documentation related to this project…",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "queries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One query per capability. App or server name if you know it, plus action and object. Extra words are fine."
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Max matches per query (default 5)."
+                }
+              },
+              "required": [
+                "queries"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "tool_describe",
+            "description": "Load the full JSON schemas for tools returned by `tool_search`. Required before `tool_call` if a tool's parameters are unknown. Batch every schema you need into one call.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Exact tool names (as returned by tool_search). A single string is accepted and treated as one name."
+                }
+              },
+              "required": [
+                "names"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "tool_call",
+            "description": "Invoke deferred tools: `calls` is an array of {name, arguments}, one entry per invocation (batch independent calls; results come back in order). Arguments match the schema from `tool_describe`; approvals and hooks apply as usual.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "calls": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Exact tool name to invoke."
+                      },
+                      "arguments": {
+                        "type": "object",
+                        "description": "Arguments matching the tool schema."
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "arguments"
+                    ]
+                  },
+                  "description": "One or more independent deferred tool invocations."
+                }
+              },
+              "required": [
+                "calls"
+              ]
+            }
+          }
+        }
+      ],
+      "reasoning_effort": "medium"
+    }
+  },
+  "error": {
+    "type": "invalid_request_error",
+    "message": "Error code: 400 - {'error': {'message': '[400]: {\"error\":{\"type\":\"server_error\",\"message\":\"Upstream request failed: Model is unavailable.\"}}', 'type': 'invalid_request_error', 'code': 'bad_request'}}",
+    "status_code": 400,
+    "code": "bad_request",
+    "body": {
+      "message": "[400]: {\"error\":{\"type\":\"server_error\",\"message\":\"Upstream request failed: Model is unavailable.\"}}",
+      "type": "invalid_request_error",
+      "code": "bad_request"
+    },
+    "response_status": 400,
+    "response_text": "{\"error\":{\"message\":\"[400]: {\\\"error\\\":{\\\"type\\\":\\\"server_error\\\",\\\"message\\\":\\\"Upstream request failed: Model is unavailable.\\\"}}\",\"type\":\"invalid_request_error\",\"code\":\"bad_request\"}}"
+  }
+}
